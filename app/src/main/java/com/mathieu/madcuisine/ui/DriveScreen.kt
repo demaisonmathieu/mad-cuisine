@@ -124,6 +124,7 @@ fun DriveScreen(vm: AppViewModel, onBack: () -> Unit) {
     var progress by remember { mutableStateOf("") }
     var message by remember { mutableStateOf<String?>(null) }
     var choosing by remember { mutableStateOf<MealPlan.ShoppingItem?>(null) }
+    var askAddress by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
@@ -174,15 +175,18 @@ fun DriveScreen(vm: AppViewModel, onBack: () -> Unit) {
                 }
 
                 override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-                    if (request.isForMainFrame || request.url.host?.contains("captcha") == true) {
-                        note("Erreur ${error.errorCode} « ${error.description} » : ${shortUrl(request.url.toString())}")
-                        if (request.isForMainFrame) pageInfo = "Le site ne s'est pas chargé : ${error.description}"
-                    }
+                    val where = if (request.isForMainFrame) "page" else "élément de la page"
+                    note("Erreur ${error.errorCode} « ${error.description} » ($where, ${request.method}) : ${shortUrl(request.url.toString())}")
+                    if (request.isForMainFrame) pageInfo = "Le site ne s'est pas chargé : ${error.description}"
                 }
 
                 override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
-                    if (request.isForMainFrame || request.url.host?.contains("captcha") == true) {
-                        note("HTTP ${response.statusCode} : ${shortUrl(request.url.toString())}")
+                    // Toutes les requêtes refusées, y compris celles faites par la page en arrière-plan (fiche du magasin…)
+                    val where = if (request.isForMainFrame) "page" else "élément de la page"
+                    note("HTTP ${response.statusCode} ($where, ${request.method}) : ${shortUrl(request.url.toString())}")
+                    if (response.statusCode == 403) {
+                        pageInfo = "Le site refuse une partie de la page à l'appli (contrôle anti-robot). " +
+                            "Contournement : « Adresse du magasin » pour ouvrir directement ton drive."
                     }
                 }
 
@@ -296,6 +300,11 @@ fun DriveScreen(vm: AppViewModel, onBack: () -> Unit) {
             }
             TextButton(onClick = { showSite = !showSite }) { Text(if (showSite) "Liste" else "Site") }
         }
+        if (showSite && saved == null) {
+            TextButton(onClick = { askAddress = true }, modifier = Modifier.padding(horizontal = 4.dp)) {
+                Text("Page blanche ? Coller l'adresse de mon magasin")
+            }
+        }
         if (showSite) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -348,6 +357,9 @@ fun DriveScreen(vm: AppViewModel, onBack: () -> Unit) {
                                     OutlinedButton(onClick = { showSite = true }) {
                                         Text(if (saved == null) "Ouvrir le site et choisir mon magasin" else "Afficher le site (connexion)")
                                     }
+                                }
+                                TextButton(onClick = { askAddress = true }) {
+                                    Text(if (saved == null) "Coller l'adresse de mon magasin" else "Changer de magasin (adresse)")
                                 }
                             }
                         }
@@ -402,6 +414,22 @@ fun DriveScreen(vm: AppViewModel, onBack: () -> Unit) {
                 }
             }
         }
+    }
+
+    if (askAddress) {
+        StoreAddressDialog(
+            onOpen = { store ->
+                askAddress = false
+                vm.saveDriveStore(store.base)
+                note("Magasin collé : ${shortUrl(store.base)}")
+                showSite = true
+                webView.loadUrl(store.base.removeSuffix("/") + ".aspx")
+            },
+            onChrome = {
+                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Leclerc.HOME))) }
+            },
+            onDismiss = { askAddress = false },
+        )
     }
 
     choosing?.let { item ->
@@ -492,5 +520,47 @@ private fun ProductPicker(
         dismissButton = {
             if (onForget != null) TextButton(onClick = onForget) { Text("Oublier ce produit", color = Night.Bad) }
         },
+    )
+}
+
+/**
+ * Choix du magasin sans passer par l'accueil du site : l'adresse de la page du drive, copiée depuis Chrome
+ * (ou tout texte qui la contient, comme un lien partagé).
+ */
+@Composable
+private fun StoreAddressDialog(onOpen: (com.mathieu.madcuisine.drive.DriveStoreInfo) -> Unit, onChrome: () -> Unit, onDismiss: () -> Unit) {
+    var text by remember { mutableStateOf("") }
+    val clipboard = LocalClipboardManager.current
+    val found = Leclerc.storeIn(text)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Adresse de mon magasin") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    "1. Ouvre le site dans Chrome et choisis ton drive (« Commencer mes courses »).\n" +
+                        "2. Copie l'adresse de la page (elle contient « magasin- »).\n" +
+                        "3. Reviens ici et colle-la.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Night.Soft,
+                )
+                OutlinedButton(onClick = onChrome) { Text("Ouvrir le site dans Chrome") }
+                OutlinedTextField(
+                    text,
+                    { text = it },
+                    label = { Text("Adresse") },
+                    placeholder = { Text("https://fd…-courses.leclercdrive.fr/magasin-…") },
+                    maxLines = 3,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                TextButton(onClick = { clipboard.getText()?.text?.let { text = it } }) { Text("Coller") }
+                when {
+                    found != null -> Text("Magasin ${found.pointId} reconnu", color = Night.Good, style = MaterialTheme.typography.bodySmall)
+                    text.isNotBlank() -> Text("Adresse non reconnue : elle doit contenir « …-courses.leclercdrive.fr/magasin-… ».", color = Night.Bad, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        },
+        confirmButton = { TextButton(enabled = found != null, onClick = { found?.let(onOpen) }) { Text("Ouvrir") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } },
     )
 }

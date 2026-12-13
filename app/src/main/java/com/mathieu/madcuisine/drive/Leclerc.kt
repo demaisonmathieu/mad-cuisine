@@ -44,6 +44,22 @@ object Leclerc {
      */
     fun store(url: String?): DriveStoreInfo? = url?.let { storeRe.find(it) }?.let { DriveStoreInfo(it.groupValues[1] + "/", it.groupValues[2]) }
 
+    /** Magasin trouvé n'importe où dans un texte collé (adresse seule, lien partagé, http au lieu de https…). */
+    fun storeIn(text: String): DriveStoreInfo? {
+        val at = text.indexOf("leclercdrive.fr/magasin-")
+        if (at < 0) return null
+        val hostStart = text.lastIndexOf("fd", at)
+        if (hostStart < 0) return null
+        val end = text.indexOfFirst(at) { it.isWhitespace() || it == '"' || it == '>' || it == '<' }
+        val candidate = "https://" + text.substring(hostStart, if (end < 0) text.length else end)
+        return store(if (candidate.contains(".aspx") || candidate.substringAfter("/magasin-").contains('/')) candidate else "$candidate.aspx")
+    }
+
+    private inline fun String.indexOfFirst(from: Int, predicate: (Char) -> Boolean): Int {
+        for (i in from until length) if (predicate(this[i])) return i
+        return -1
+    }
+
     /** Entités HTML des libellés (« Riz parfum&#233; »). */
     fun decodeHtml(text: String): String {
         if ('&' !in text) return text

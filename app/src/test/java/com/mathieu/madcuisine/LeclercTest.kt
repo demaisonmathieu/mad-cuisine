@@ -28,6 +28,17 @@ class LeclercTest {
         assertEquals(base + "recherche.aspx?TexteRecherche=lait+demi-%C3%A9cr%C3%A9m%C3%A9", Leclerc.searchUrl(base, " lait demi-écrémé "))
     }
 
+    @Test
+    fun storeFromPastedText() {
+        val base = "https://fd2-courses.leclercdrive.fr/magasin-073701-073701-la-riche/"
+        assertEquals(base, Leclerc.storeIn("https://fd2-courses.leclercdrive.fr/magasin-073701-073701-la-riche.aspx?RedirectByUAFromMobile=1")?.base)
+        assertEquals(base, Leclerc.storeIn("Mon drive : fd2-courses.leclercdrive.fr/magasin-073701-073701-la-riche.aspx merci")?.base)
+        assertEquals(base, Leclerc.storeIn("http://fd2-courses.leclercdrive.fr/magasin-073701-073701-la-riche")?.base)
+        assertEquals("073701", Leclerc.storeIn("https://fd2-courses.leclercdrive.fr/magasin-073701-073701-La-Riche/rayon-1-Lait.aspx")?.pointId)
+        assertNull(Leclerc.storeIn("https://www.leclercdrive.fr/"))
+        assertNull(Leclerc.storeIn(""))
+    }
+
     private fun widget(id: String, vararg products: String) =
         "Utilitaires.widget.initOptions('$id" + "_pnlElementProduit', {\"objContenu\":{\"lstElements\":[" +
             products.joinToString(",") { "{\"objElement\":$it}" } + "]}});"
