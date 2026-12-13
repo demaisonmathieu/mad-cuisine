@@ -36,10 +36,10 @@ object Leclerc {
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
-    private val storeRe = Regex("^(https://fd\\d+-courses\\.leclercdrive\\.fr/magasin-(\\d+)-(\\d+)[^/?#.]*)(\\.aspx|/)")
+    private val storeRe = Regex("^(https://(?:fd\\d+|m)-courses\\.leclercdrive\\.fr/magasin-(\\d+)-(\\d+)[^/?#.]*)(\\.aspx|/)")
 
     /**
-     * Magasin de la page affichée, s'il s'agit d'une page d'un drive : accueil du magasin
+     * Magasin de la page affichée (site `fdN-courses` ou mobile `m-courses`), s'il s'agit d'une page d'un drive : accueil du magasin
      * `…/magasin-073701-073701-la-riche.aspx` ou page intérieure `…/magasin-073701-073701-La-Riche/rayon-….aspx`.
      */
     fun store(url: String?): DriveStoreInfo? = url?.let { storeRe.find(it) }?.let { DriveStoreInfo(it.groupValues[1] + "/", it.groupValues[2]) }
@@ -48,7 +48,10 @@ object Leclerc {
     fun storeIn(text: String): DriveStoreInfo? {
         val at = text.indexOf("leclercdrive.fr/magasin-")
         if (at < 0) return null
-        val hostStart = text.lastIndexOf("fd", at)
+        // Hôte « fdN-courses » (ordinateur) ou « m-courses » (site mobile, celui que Chrome ouvre sur un téléphone)
+        val hostStart = text.lastIndexOf("-courses.", at).let { dash ->
+            if (dash < 0) -1 else (dash - 1 downTo maxOf(0, dash - 6)).lastOrNull { i -> text[i].isLetterOrDigit() && (i == 0 || !text[i - 1].isLetterOrDigit()) } ?: -1
+        }
         if (hostStart < 0) return null
         val end = text.indexOfFirst(at) { it.isWhitespace() || it == '"' || it == '>' || it == '<' }
         val candidate = "https://" + text.substring(hostStart, if (end < 0) text.length else end)

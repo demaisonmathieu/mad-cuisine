@@ -35,6 +35,12 @@ class LeclercTest {
         assertEquals(base, Leclerc.storeIn("Mon drive : fd2-courses.leclercdrive.fr/magasin-073701-073701-la-riche.aspx merci")?.base)
         assertEquals(base, Leclerc.storeIn("http://fd2-courses.leclercdrive.fr/magasin-073701-073701-la-riche")?.base)
         assertEquals("073701", Leclerc.storeIn("https://fd2-courses.leclercdrive.fr/magasin-073701-073701-La-Riche/rayon-1-Lait.aspx")?.pointId)
+        // Site mobile, tel que Chrome le donne sur un téléphone
+        val mobile = Leclerc.storeIn("https://m-courses.leclercdrive.fr/magasin-028711-028711-limoges---nord")!!
+        assertEquals("https://m-courses.leclercdrive.fr/magasin-028711-028711-limoges---nord/", mobile.base)
+        assertEquals("028711", mobile.pointId)
+        assertEquals("https://m-courses.leclercdrive.fr", mobile.origin)
+        assertEquals("https://fd14-courses.leclercdrive.fr/magasin-028711-028711-x/", Leclerc.storeIn("https://fd14-courses.leclercdrive.fr/magasin-028711-028711-x.aspx")?.base)
         assertNull(Leclerc.storeIn("https://www.leclercdrive.fr/"))
         assertNull(Leclerc.storeIn(""))
     }
