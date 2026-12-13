@@ -30,6 +30,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val state: StateFlow<HouseholdState> = store.state
     val prefs = LocalPrefs(app)
 
+    /** Clé Anthropic et modèle, gardés sur ce téléphone seulement (jamais partagés avec le foyer). */
+    fun saveAi(key: String, model: String) {
+        prefs.apiKey = key
+        prefs.model = model
+    }
+
+    /** Petit appel pour vérifier la clé et le modèle : null si tout va bien, sinon le message d'erreur. */
+    suspend fun testAi(key: String, model: String): String? = runCatching {
+        com.mathieu.madcuisine.ai.AnthropicClient.complete(key, model.trim().ifEmpty { LocalPrefs.DEFAULT_MODEL }, "Réponds juste OK.", maxTokens = 16)
+    }.exceptionOrNull()?.let { it.message ?: it.javaClass.simpleName }
+
     /** Recettes intégrées (assets). */
     val builtIn: RecipeBook = RecipeCatalog.parse(app.assets.open("recipes.json").bufferedReader().use { it.readText() })
 

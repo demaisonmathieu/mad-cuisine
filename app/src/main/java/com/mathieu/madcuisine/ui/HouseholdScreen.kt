@@ -12,7 +12,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import com.mathieu.madcuisine.data.LocalPrefs
+import kotlinx.coroutines.launch
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -71,6 +80,7 @@ fun HouseholdScreen(vm: AppViewModel, openRecipes: () -> Unit) {
                 Text("  Recettes (${vm.book(s).recipes.size})")
             }
         }
+        item { AiCard(vm) }
         item { UpdateCard(vm) }
     }
 
@@ -182,6 +192,63 @@ fun SwitchRow(title: String, detail: String?, checked: Boolean, onChange: (Boole
             detail?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Night.Muted) }
         }
         Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+/** Clé d'API Anthropic pour les fonctions IA (sur ce téléphone seulement). */
+@Composable
+private fun AiCard(vm: AppViewModel) {
+    var key by remember { mutableStateOf(vm.prefs.apiKey) }
+    var model by remember { mutableStateOf(vm.prefs.model) }
+    var shown by remember { mutableStateOf(false) }
+    var testing by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
+    val scope = rememberCoroutineScope()
+    val changed = key.trim() != vm.prefs.apiKey || model.trim().ifEmpty { LocalPrefs.DEFAULT_MODEL } != vm.prefs.model
+    NightCard {
+        Eyebrow("IA (Anthropic)")
+        OutlinedTextField(
+            key,
+            { key = it; result = null },
+            label = { Text("Clé d'API") },
+            placeholder = { Text("sk-ant-…") },
+            singleLine = true,
+            visualTransformation = if (shown) VisualTransformation.None else PasswordVisualTransformation(),
+            trailingIcon = {
+                IconButton(onClick = { shown = !shown }) {
+                    Icon(if (shown) Icons.Filled.VisibilityOff else Icons.Filled.Visibility, if (shown) "Masquer" else "Afficher")
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(
+            model,
+            { model = it; result = null },
+            label = { Text("Modèle") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Button(enabled = changed, onClick = { vm.saveAi(key, model); model = vm.prefs.model; result = true to "Enregistré" }) { Text("Enregistrer") }
+            OutlinedButton(enabled = key.isNotBlank() && !testing, onClick = {
+                scope.launch {
+                    testing = true
+                    result = null
+                    val error = vm.testAi(key, model)
+                    result = if (error == null) true to "La clé fonctionne" else false to error
+                    testing = false
+                }
+            }) { Text(if (testing) "Test…" else "Tester") }
+        }
+        result?.let { (ok, msg) ->
+            Text(msg, style = MaterialTheme.typography.bodySmall, color = if (ok) Night.Good else Night.Bad)
+        }
+        Text(
+            "La clé reste sur ce téléphone, elle n'est pas partagée avec le foyer. Elle servira à générer la semaine " +
+                "et à créer ou adapter des recettes (prochaine étape).",
+            style = MaterialTheme.typography.bodySmall,
+            color = Night.Muted,
+        )
     }
 }
 
