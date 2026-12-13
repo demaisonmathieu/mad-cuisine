@@ -1,0 +1,19 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Bol fumant -->
+    <path
+        android:fillColor="#FF7A1A"
+        android:pathData="M30,52 L78,52 C78,66 67,76 54,76 C41,76 30,66 30,52 Z" />
+    <path
+        android:fillColor="#FF7A1A"
+        android:pathData="M44,78 L64,78 L62,82 L46,82 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFB27A"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M46,46 C42,41 50,38 46,32 M54,46 C50,41 58,38 54,32 M62,46 C58,41 66,38 62,32" />
+</vector>

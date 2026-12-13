@@ -1,0 +1,3152 @@
+{
+ "recipes": [
+  {
+   "id": "bowl_poulet_riz",
+   "name": "Bowl poulet, riz et crudités",
+   "activeMin": 20,
+   "totalMin": 30,
+   "ingredients": [
+    {
+     "foodId": "chicken",
+     "grams": 130.0,
+     "component": "PROTEIN",
+     "substitute": "tofu"
+    },
+    {
+     "foodId": "rice",
+     "grams": 200.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "carrot",
+     "grams": 60.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "cucumber",
+     "grams": 60.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "avocado",
+     "grams": 50.0,
+     "component": "TOPPING",
+     "optional": true
+    },
+    {
+     "foodId": "soy_sauce",
+     "grams": 10.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Cuire le riz.",
+    "Saisir le poulet en lamelles à la poêle 6 à 8 min.",
+    "Râper la carotte, tailler le concombre et l'avocat.",
+    "Dresser en bols, arroser de sauce soja."
+   ],
+   "keepsDays": 1,
+   "freezes": false,
+   "tags": [
+    "rapide",
+    "boîte à lunch"
+   ],
+   "bases": {
+    "b_rice": 5,
+    "b_chicken": 8,
+    "b_veg_prep": 5
+   }
+  },
+  {
+   "id": "poulet_curry_coco",
+   "name": "Poulet curry coco, courgettes et riz",
+   "activeMin": 15,
+   "totalMin": 30,
+   "ingredients": [
+    {
+     "foodId": "chicken",
+     "grams": 130.0,
+     "component": "PROTEIN",
+     "substitute": "chickpeas"
+    },
+    {
+     "foodId": "coconut_milk",
+     "grams": 50.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "onion",
+     "grams": 40.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "zucchini",
+     "grams": 100.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "rice",
+     "grams": 180.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "spices",
+     "grams": 3.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Revenir l'oignon, ajouter le poulet en dés et le curry.",
+    "Ajouter les courgettes en dés puis le lait de coco.",
+    "Mijoter 15 min ; servir avec le riz."
+   ],
+   "keepsDays": 2,
+   "freezes": true,
+   "tags": [],
+   "bases": {
+    "b_rice": 3
+   }
+  },
+  {
+   "id": "pates_bolo",
+   "name": "Pâtes à la bolognaise",
+   "activeMin": 15,
+   "totalMin": 40,
+   "ingredients": [
+    {
+     "foodId": "beef5",
+     "grams": 110.0,
+     "component": "PROTEIN",
+     "substitute": "red_lentils"
+    },
+    {
+     "foodId": "tomato_crushed",
+     "grams": 120.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "onion",
+     "grams": 30.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "carrot",
+     "grams": 40.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "pasta",
+     "grams": 220.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "grated_cheese",
+     "grams": 15.0,
+     "component": "TOPPING",
+     "optional": true
+    }
+   ],
+   "steps": [
+    "Revenir oignon et carotte hachés, ajouter la viande.",
+    "Ajouter les tomates, mijoter 25 min.",
+    "Cuire les pâtes, servir avec la sauce et le fromage."
+   ],
+   "keepsDays": 3,
+   "freezes": true,
+   "tags": [
+    "enfants"
+   ],
+   "bases": {
+    "b_bolognese": 12
+   }
+  },
+  {
+   "id": "chili",
+   "name": "Chili con carne et riz",
+   "activeMin": 15,
+   "totalMin": 40,
+   "ingredients": [
+    {
+     "foodId": "beef5",
+     "grams": 110.0,
+     "component": "PROTEIN",
+     "substitute": "tofu"
+    },
+    {
+     "foodId": "red_beans",
+     "grams": 100.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "tomato_crushed",
+     "grams": 120.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "onion",
+     "grams": 30.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "pepper",
+     "grams": 60.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "corn",
+     "grams": 40.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "rice",
+     "grams": 150.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "spices",
+     "grams": 3.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Revenir oignon et poivron, ajouter la viande et les épices.",
+    "Ajouter tomates, haricots et maïs, mijoter 25 min.",
+    "Servir avec le riz."
+   ],
+   "keepsDays": 3,
+   "freezes": true,
+   "tags": [],
+   "bases": {
+    "b_beef_mince": 8,
+    "b_rice": 3
+   }
+  },
+  {
+   "id": "saumon_papillote",
+   "name": "Saumon en papillote, riz et haricots verts",
+   "activeMin": 10,
+   "totalMin": 25,
+   "ingredients": [
+    {
+     "foodId": "salmon",
+     "grams": 125.0,
+     "component": "PROTEIN",
+     "substitute": "tofu"
+    },
+    {
+     "foodId": "green_beans",
+     "grams": 150.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "rice",
+     "grams": 180.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "lemon",
+     "grams": 20.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "olive_oil",
+     "grams": 5.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Poser le saumon sur du papier cuisson avec citron et huile, fermer.",
+    "Four 200 °C, 15 min.",
+    "Cuire les haricots verts à la vapeur et le riz."
+   ],
+   "keepsDays": 0,
+   "freezes": false,
+   "tags": [],
+   "bases": {
+    "b_rice": 3
+   }
+  },
+  {
+   "id": "omelette_pdt",
+   "name": "Omelette aux pommes de terre et salade",
+   "activeMin": 15,
+   "totalMin": 25,
+   "ingredients": [
+    {
+     "foodId": "egg",
+     "grams": 165.0,
+     "component": "PROTEIN"
+    },
+    {
+     "foodId": "potato",
+     "grams": 200.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "onion",
+     "grams": 30.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "salad",
+     "grams": 60.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "vinaigrette",
+     "grams": 10.0,
+     "component": "SAUCE",
+     "optional": true
+    },
+    {
+     "foodId": "butter",
+     "grams": 5.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Couper les pommes de terre en rondelles, les dorer avec l'oignon.",
+    "Verser les œufs battus, cuire à feu doux 8 min.",
+    "Servir avec la salade."
+   ],
+   "keepsDays": 1,
+   "freezes": false,
+   "tags": [
+    "végétarien",
+    "enfants"
+   ],
+   "bases": {
+    "b_potato": 8,
+    "b_veg_prep": 2
+   }
+  },
+  {
+   "id": "quiche_poireaux",
+   "name": "Quiche aux poireaux et salade",
+   "activeMin": 15,
+   "totalMin": 50,
+   "ingredients": [
+    {
+     "foodId": "shortcrust",
+     "grams": 60.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "egg",
+     "grams": 80.0,
+     "component": "PROTEIN"
+    },
+    {
+     "foodId": "cream",
+     "grams": 50.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "milk",
+     "grams": 50.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "leek",
+     "grams": 120.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "grated_cheese",
+     "grams": 20.0,
+     "component": "TOPPING"
+    },
+    {
+     "foodId": "bacon",
+     "grams": 30.0,
+     "component": "PROTEIN",
+     "optional": true
+    },
+    {
+     "foodId": "salad",
+     "grams": 60.0,
+     "component": "VEGETABLE"
+    }
+   ],
+   "steps": [
+    "Fondre les poireaux émincés 10 min à la poêle.",
+    "Battre œufs, crème, lait ; ajouter poireaux, lardons et fromage.",
+    "Verser sur la pâte, four 180 °C, 35 min."
+   ],
+   "keepsDays": 3,
+   "freezes": true,
+   "tags": [
+    "four"
+   ],
+   "bases": {
+    "b_veg_prep": 4
+   }
+  },
+  {
+   "id": "gratin_pates",
+   "name": "Gratin de pâtes au jambon et brocoli",
+   "activeMin": 15,
+   "totalMin": 35,
+   "ingredients": [
+    {
+     "foodId": "pasta",
+     "grams": 200.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "ham",
+     "grams": 60.0,
+     "component": "PROTEIN",
+     "optional": true
+    },
+    {
+     "foodId": "broccoli",
+     "grams": 120.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "cream",
+     "grams": 40.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "grated_cheese",
+     "grams": 25.0,
+     "component": "TOPPING"
+    }
+   ],
+   "steps": [
+    "Cuire pâtes et brocoli ensemble (brocoli 5 min avant la fin).",
+    "Mélanger avec la crème et le jambon en dés.",
+    "Couvrir de fromage, gratiner 15 min à 210 °C."
+   ],
+   "keepsDays": 2,
+   "freezes": false,
+   "tags": [
+    "enfants",
+    "four"
+   ],
+   "bases": {
+    "b_veg_prep": 3
+   }
+  },
+  {
+   "id": "wraps_poulet",
+   "name": "Wraps au poulet et crudités",
+   "activeMin": 10,
+   "totalMin": 10,
+   "ingredients": [
+    {
+     "foodId": "tortilla",
+     "grams": 120.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "chicken",
+     "grams": 110.0,
+     "component": "PROTEIN",
+     "substitute": "egg"
+    },
+    {
+     "foodId": "salad",
+     "grams": 30.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "tomato",
+     "grams": 60.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "carrot",
+     "grams": 40.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "cream_cheese",
+     "grams": 25.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Tartiner les galettes de fromage frais.",
+    "Garnir de poulet, salade, tomate et carotte râpée.",
+    "Rouler serré, couper en deux."
+   ],
+   "keepsDays": 0,
+   "freezes": false,
+   "tags": [
+    "rapide",
+    "sans cuisson",
+    "enfants"
+   ],
+   "bases": {
+    "b_chicken": 8,
+    "b_veg_prep": 4
+   }
+  },
+  {
+   "id": "salade_lentilles",
+   "name": "Salade de lentilles, œuf dur et crudités",
+   "activeMin": 15,
+   "totalMin": 35,
+   "ingredients": [
+    {
+     "foodId": "lentils",
+     "grams": 200.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "egg",
+     "grams": 110.0,
+     "component": "PROTEIN"
+    },
+    {
+     "foodId": "carrot",
+     "grams": 60.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "tomato",
+     "grams": 80.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "vinaigrette",
+     "grams": 15.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "herbs",
+     "grams": 5.0,
+     "component": "TOPPING",
+     "optional": true
+    }
+   ],
+   "steps": [
+    "Cuire les lentilles 20 min et les œufs 10 min.",
+    "Couper carottes et tomates, écaler les œufs.",
+    "Mélanger avec la vinaigrette et les herbes."
+   ],
+   "keepsDays": 2,
+   "freezes": false,
+   "tags": [
+    "végétarien",
+    "boîte à lunch"
+   ],
+   "bases": {
+    "b_lentils": 5,
+    "b_eggs": 3,
+    "b_veg_prep": 3
+   }
+  },
+  {
+   "id": "buddha_bowl",
+   "name": "Buddha bowl quinoa, patate douce et pois chiches",
+   "activeMin": 15,
+   "totalMin": 40,
+   "ingredients": [
+    {
+     "foodId": "quinoa",
+     "grams": 150.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "sweet_potato",
+     "grams": 150.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "chickpeas",
+     "grams": 80.0,
+     "component": "PROTEIN"
+    },
+    {
+     "foodId": "salad",
+     "grams": 40.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "avocado",
+     "grams": 50.0,
+     "component": "TOPPING",
+     "optional": true
+    },
+    {
+     "foodId": "hummus",
+     "grams": 20.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Rôtir la patate douce en cubes 30 min à 200 °C.",
+    "Cuire le quinoa, rincer les pois chiches.",
+    "Dresser en bols avec salade, avocat et houmous."
+   ],
+   "keepsDays": 2,
+   "freezes": false,
+   "tags": [
+    "végétarien",
+    "boîte à lunch"
+   ],
+   "bases": {
+    "b_quinoa": 3,
+    "b_sweet_potato": 10,
+    "b_veg_prep": 2
+   }
+  },
+  {
+   "id": "croque_monsieur",
+   "name": "Croque-monsieur et salade",
+   "activeMin": 10,
+   "totalMin": 20,
+   "ingredients": [
+    {
+     "foodId": "sandwich_bread",
+     "grams": 112.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "ham",
+     "grams": 60.0,
+     "component": "PROTEIN",
+     "substitute": "tomato"
+    },
+    {
+     "foodId": "emmental",
+     "grams": 30.0,
+     "component": "TOPPING"
+    },
+    {
+     "foodId": "butter",
+     "grams": 8.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "salad",
+     "grams": 80.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "vinaigrette",
+     "grams": 10.0,
+     "component": "SAUCE",
+     "optional": true
+    }
+   ],
+   "steps": [
+    "Beurrer le pain, garnir de jambon et d'emmental.",
+    "Four 200 °C 10 min ou appareil à croque.",
+    "Servir avec la salade."
+   ],
+   "keepsDays": 0,
+   "freezes": false,
+   "tags": [
+    "rapide",
+    "enfants"
+   ],
+   "bases": {
+    "b_veg_prep": 2
+   }
+  },
+  {
+   "id": "pizza_maison",
+   "name": "Pizza maison jambon-champignons",
+   "activeMin": 15,
+   "totalMin": 30,
+   "ingredients": [
+    {
+     "foodId": "pizza_dough",
+     "grams": 130.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "tomato_sauce",
+     "grams": 60.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "mozzarella",
+     "grams": 60.0,
+     "component": "TOPPING"
+    },
+    {
+     "foodId": "ham",
+     "grams": 40.0,
+     "component": "PROTEIN",
+     "optional": true
+    },
+    {
+     "foodId": "mushrooms",
+     "grams": 50.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "salad",
+     "grams": 60.0,
+     "component": "VEGETABLE"
+    }
+   ],
+   "steps": [
+    "Étaler la pâte, couvrir de coulis.",
+    "Ajouter jambon, champignons émincés et mozzarella.",
+    "Four 240 °C, 12 à 15 min."
+   ],
+   "keepsDays": 1,
+   "freezes": false,
+   "tags": [
+    "enfants",
+    "four"
+   ],
+   "bases": {
+    "b_tomato_sauce": 3,
+    "b_veg_prep": 3
+   }
+  },
+  {
+   "id": "cabillaud_puree",
+   "name": "Cabillaud, purée et carottes",
+   "activeMin": 15,
+   "totalMin": 30,
+   "ingredients": [
+    {
+     "foodId": "cod",
+     "grams": 140.0,
+     "component": "PROTEIN",
+     "substitute": "egg"
+    },
+    {
+     "foodId": "potato",
+     "grams": 250.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "milk",
+     "grams": 40.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "butter",
+     "grams": 8.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "carrot",
+     "grams": 120.0,
+     "component": "VEGETABLE"
+    }
+   ],
+   "steps": [
+    "Cuire pommes de terre et carottes à la vapeur 20 min.",
+    "Écraser les pommes de terre avec lait et beurre.",
+    "Cuire le cabillaud 8 min à la poêle ou au four."
+   ],
+   "keepsDays": 1,
+   "freezes": false,
+   "tags": [
+    "enfants"
+   ],
+   "bases": {
+    "b_potato": 5,
+    "b_veg_prep": 2
+   }
+  },
+  {
+   "id": "poisson_pane",
+   "name": "Poisson pané, purée de patate douce et petits pois",
+   "activeMin": 10,
+   "totalMin": 25,
+   "ingredients": [
+    {
+     "foodId": "fish_fingers",
+     "grams": 120.0,
+     "component": "PROTEIN",
+     "substitute": "egg"
+    },
+    {
+     "foodId": "sweet_potato",
+     "grams": 200.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "peas",
+     "grams": 100.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "butter",
+     "grams": 5.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Cuire la patate douce 15 min à la vapeur, l'écraser avec le beurre.",
+    "Cuire le poisson pané à la poêle.",
+    "Réchauffer les petits pois."
+   ],
+   "keepsDays": 0,
+   "freezes": false,
+   "tags": [
+    "rapide",
+    "enfants"
+   ]
+  },
+  {
+   "id": "steak_frites",
+   "name": "Steak haché, frites au four et salade",
+   "activeMin": 10,
+   "totalMin": 30,
+   "ingredients": [
+    {
+     "foodId": "beef5",
+     "grams": 125.0,
+     "component": "PROTEIN",
+     "substitute": "egg"
+    },
+    {
+     "foodId": "fries",
+     "grams": 200.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "salad",
+     "grams": 80.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "vinaigrette",
+     "grams": 10.0,
+     "component": "SAUCE",
+     "optional": true
+    }
+   ],
+   "steps": [
+    "Enfourner les frites 25 min à 220 °C.",
+    "Cuire les steaks 3 min par face.",
+    "Servir avec la salade."
+   ],
+   "keepsDays": 0,
+   "freezes": false,
+   "tags": [
+    "enfants"
+   ],
+   "bases": {
+    "b_veg_prep": 2
+   }
+  },
+  {
+   "id": "riz_cantonais",
+   "name": "Riz cantonais",
+   "activeMin": 15,
+   "totalMin": 15,
+   "ingredients": [
+    {
+     "foodId": "rice",
+     "grams": 220.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "egg",
+     "grams": 55.0,
+     "component": "PROTEIN"
+    },
+    {
+     "foodId": "ham",
+     "grams": 40.0,
+     "component": "PROTEIN",
+     "optional": true
+    },
+    {
+     "foodId": "peas",
+     "grams": 60.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "shrimp",
+     "grams": 40.0,
+     "component": "PROTEIN",
+     "optional": true
+    },
+    {
+     "foodId": "soy_sauce",
+     "grams": 10.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "rapeseed_oil",
+     "grams": 8.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Brouiller les œufs dans le wok, réserver.",
+    "Sauter le riz froid avec petits pois, jambon et crevettes.",
+    "Ajouter l'œuf et la sauce soja."
+   ],
+   "keepsDays": 2,
+   "freezes": false,
+   "tags": [
+    "rapide",
+    "enfants",
+    "restes"
+   ],
+   "bases": {
+    "b_rice": 5
+   }
+  },
+  {
+   "id": "nouilles_poulet",
+   "name": "Nouilles sautées au poulet et légumes",
+   "activeMin": 15,
+   "totalMin": 15,
+   "ingredients": [
+    {
+     "foodId": "noodles",
+     "grams": 200.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "chicken",
+     "grams": 110.0,
+     "component": "PROTEIN",
+     "substitute": "tofu"
+    },
+    {
+     "foodId": "wok_veg",
+     "grams": 150.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "soy_sauce",
+     "grams": 15.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "rapeseed_oil",
+     "grams": 8.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Cuire les nouilles.",
+    "Saisir le poulet en lamelles au wok, ajouter les légumes 5 min.",
+    "Ajouter nouilles et sauce soja, sauter 2 min."
+   ],
+   "keepsDays": 1,
+   "freezes": false,
+   "tags": [
+    "rapide"
+   ],
+   "bases": {
+    "b_chicken": 6
+   }
+  },
+  {
+   "id": "soupe_lentilles_corail",
+   "name": "Soupe de lentilles corail coco et pain",
+   "activeMin": 10,
+   "totalMin": 30,
+   "ingredients": [
+    {
+     "foodId": "red_lentils",
+     "grams": 200.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "coconut_milk",
+     "grams": 40.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "carrot",
+     "grams": 80.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "onion",
+     "grams": 40.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "spices",
+     "grams": 3.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "bread",
+     "grams": 70.0,
+     "component": "STARCH",
+     "optional": true
+    }
+   ],
+   "steps": [
+    "Revenir oignon et carotte avec le curry.",
+    "Ajouter les lentilles rincées et 3 fois leur volume d'eau, cuire 20 min.",
+    "Ajouter le lait de coco, mixer, servir avec du pain."
+   ],
+   "keepsDays": 4,
+   "freezes": true,
+   "tags": [
+    "végétarien",
+    "hiver"
+   ]
+  },
+  {
+   "id": "gnocchis_pesto",
+   "name": "Poêlée de gnocchis au pesto et légumes",
+   "activeMin": 15,
+   "totalMin": 15,
+   "ingredients": [
+    {
+     "foodId": "gnocchi",
+     "grams": 220.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "pesto",
+     "grams": 25.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "zucchini",
+     "grams": 120.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "tomato",
+     "grams": 80.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "parmesan",
+     "grams": 10.0,
+     "component": "TOPPING",
+     "optional": true
+    }
+   ],
+   "steps": [
+    "Dorer les gnocchis à la poêle 6 min.",
+    "Ajouter les courgettes en dés 5 min puis les tomates.",
+    "Hors du feu, ajouter le pesto."
+   ],
+   "keepsDays": 1,
+   "freezes": false,
+   "tags": [
+    "rapide",
+    "végétarien"
+   ]
+  },
+  {
+   "id": "fajitas",
+   "name": "Fajitas au poulet",
+   "activeMin": 15,
+   "totalMin": 20,
+   "ingredients": [
+    {
+     "foodId": "tortilla",
+     "grams": 120.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "chicken",
+     "grams": 120.0,
+     "component": "PROTEIN",
+     "substitute": "red_beans"
+    },
+    {
+     "foodId": "pepper",
+     "grams": 100.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "onion",
+     "grams": 50.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "cream",
+     "grams": 30.0,
+     "component": "SAUCE",
+     "optional": true
+    },
+    {
+     "foodId": "spices",
+     "grams": 3.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Émincer poivrons et oignons, les saisir 6 min.",
+    "Ajouter le poulet en lamelles et les épices, 6 min.",
+    "Garnir les galettes chaudes, ajouter la crème."
+   ],
+   "keepsDays": 0,
+   "freezes": false,
+   "tags": [
+    "rapide",
+    "enfants"
+   ],
+   "bases": {
+    "b_chicken": 6,
+    "b_veg_prep": 4
+   }
+  },
+  {
+   "id": "hachis_parmentier",
+   "name": "Hachis parmentier et salade",
+   "activeMin": 20,
+   "totalMin": 50,
+   "ingredients": [
+    {
+     "foodId": "beef5",
+     "grams": 120.0,
+     "component": "PROTEIN",
+     "substitute": "red_lentils"
+    },
+    {
+     "foodId": "potato",
+     "grams": 280.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "milk",
+     "grams": 50.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "butter",
+     "grams": 8.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "grated_cheese",
+     "grams": 20.0,
+     "component": "TOPPING"
+    },
+    {
+     "foodId": "onion",
+     "grams": 30.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "salad",
+     "grams": 60.0,
+     "component": "VEGETABLE"
+    }
+   ],
+   "steps": [
+    "Cuire les pommes de terre, faire la purée.",
+    "Revenir oignon et viande.",
+    "Viande puis purée dans un plat, fromage, four 200 °C 20 min."
+   ],
+   "keepsDays": 3,
+   "freezes": true,
+   "tags": [
+    "enfants",
+    "four"
+   ],
+   "bases": {
+    "b_beef_mince": 8,
+    "b_potato": 8
+   }
+  },
+  {
+   "id": "chakchouka",
+   "name": "Chakchouka (œufs aux poivrons et tomates)",
+   "activeMin": 10,
+   "totalMin": 25,
+   "ingredients": [
+    {
+     "foodId": "egg",
+     "grams": 110.0,
+     "component": "PROTEIN"
+    },
+    {
+     "foodId": "pepper",
+     "grams": 150.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "tomato_crushed",
+     "grams": 150.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "onion",
+     "grams": 40.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "bread",
+     "grams": 70.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "spices",
+     "grams": 2.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Fondre oignon et poivrons 8 min.",
+    "Ajouter tomates et cumin, mijoter 8 min.",
+    "Creuser des puits, casser les œufs, couvrir 6 min."
+   ],
+   "keepsDays": 0,
+   "freezes": false,
+   "tags": [
+    "végétarien",
+    "rapide"
+   ],
+   "bases": {
+    "b_roast_veg": 6
+   }
+  },
+  {
+   "id": "curry_pois_chiches",
+   "name": "Curry de pois chiches aux épinards et riz",
+   "activeMin": 10,
+   "totalMin": 25,
+   "ingredients": [
+    {
+     "foodId": "chickpeas",
+     "grams": 150.0,
+     "component": "PROTEIN"
+    },
+    {
+     "foodId": "spinach",
+     "grams": 120.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "coconut_milk",
+     "grams": 40.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "tomato_crushed",
+     "grams": 80.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "rice",
+     "grams": 150.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "spices",
+     "grams": 3.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Revenir le curry dans un peu d'huile.",
+    "Ajouter pois chiches, tomates et lait de coco, mijoter 10 min.",
+    "Ajouter les épinards 3 min ; servir avec le riz."
+   ],
+   "keepsDays": 3,
+   "freezes": true,
+   "tags": [
+    "végétarien"
+   ],
+   "bases": {
+    "b_rice": 3
+   }
+  },
+  {
+   "id": "salade_cesar",
+   "name": "Salade César au poulet",
+   "activeMin": 10,
+   "totalMin": 15,
+   "ingredients": [
+    {
+     "foodId": "chicken",
+     "grams": 120.0,
+     "component": "PROTEIN",
+     "substitute": "egg"
+    },
+    {
+     "foodId": "salad",
+     "grams": 120.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "parmesan",
+     "grams": 10.0,
+     "component": "TOPPING"
+    },
+    {
+     "foodId": "bread",
+     "grams": 40.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "tomato",
+     "grams": 60.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "greek_yogurt",
+     "grams": 40.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Griller le pain en croûtons.",
+    "Mélanger yaourt, parmesan, citron pour la sauce.",
+    "Dresser salade, poulet, tomates, croûtons."
+   ],
+   "keepsDays": 0,
+   "freezes": false,
+   "tags": [
+    "rapide",
+    "été"
+   ],
+   "bases": {
+    "b_chicken": 8,
+    "b_veg_prep": 2
+   }
+  },
+  {
+   "id": "taboule_poulet",
+   "name": "Taboulé au poulet",
+   "activeMin": 15,
+   "totalMin": 15,
+   "ingredients": [
+    {
+     "foodId": "semolina",
+     "grams": 200.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "chicken",
+     "grams": 100.0,
+     "component": "PROTEIN",
+     "substitute": "chickpeas"
+    },
+    {
+     "foodId": "tomato",
+     "grams": 80.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "cucumber",
+     "grams": 80.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "herbs",
+     "grams": 10.0,
+     "component": "TOPPING"
+    },
+    {
+     "foodId": "lemon",
+     "grams": 20.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "olive_oil",
+     "grams": 10.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Gonfler la semoule à l'eau chaude 5 min.",
+    "Couper tomates, concombre, herbes et poulet.",
+    "Mélanger avec citron et huile d'olive."
+   ],
+   "keepsDays": 2,
+   "freezes": false,
+   "tags": [
+    "rapide",
+    "été",
+    "boîte à lunch"
+   ],
+   "bases": {
+    "b_chicken": 6,
+    "b_veg_prep": 3
+   }
+  },
+  {
+   "id": "filet_mignon_moutarde",
+   "name": "Filet mignon à la moutarde, haricots verts et pommes de terre",
+   "activeMin": 15,
+   "totalMin": 40,
+   "ingredients": [
+    {
+     "foodId": "pork_loin",
+     "grams": 140.0,
+     "component": "PROTEIN",
+     "substitute": "chicken"
+    },
+    {
+     "foodId": "mustard",
+     "grams": 10.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "cream",
+     "grams": 30.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "green_beans",
+     "grams": 150.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "potato",
+     "grams": 200.0,
+     "component": "STARCH"
+    }
+   ],
+   "steps": [
+    "Dorer le filet mignon, finir 20 min au four à 180 °C.",
+    "Cuire haricots et pommes de terre à la vapeur.",
+    "Déglacer la poêle avec crème et moutarde."
+   ],
+   "keepsDays": 2,
+   "freezes": false,
+   "tags": [],
+   "bases": {
+    "b_potato": 5
+   }
+  },
+  {
+   "id": "saucisses_lentilles",
+   "name": "Saucisses aux lentilles",
+   "activeMin": 10,
+   "totalMin": 35,
+   "ingredients": [
+    {
+     "foodId": "sausage",
+     "grams": 100.0,
+     "component": "PROTEIN",
+     "substitute": "turkey"
+    },
+    {
+     "foodId": "lentils",
+     "grams": 220.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "carrot",
+     "grams": 80.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "onion",
+     "grams": 30.0,
+     "component": "VEGETABLE"
+    }
+   ],
+   "steps": [
+    "Dorer les saucisses.",
+    "Ajouter oignon, carottes en rondelles et lentilles, couvrir d'eau.",
+    "Mijoter 25 min."
+   ],
+   "keepsDays": 3,
+   "freezes": true,
+   "tags": [
+    "hiver"
+   ],
+   "bases": {
+    "b_lentils": 5
+   }
+  },
+  {
+   "id": "dinde_champignons",
+   "name": "Dinde à la crème et aux champignons, pâtes",
+   "activeMin": 15,
+   "totalMin": 20,
+   "ingredients": [
+    {
+     "foodId": "turkey",
+     "grams": 130.0,
+     "component": "PROTEIN",
+     "substitute": "tofu"
+    },
+    {
+     "foodId": "mushrooms",
+     "grams": 100.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "cream",
+     "grams": 40.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "pasta",
+     "grams": 200.0,
+     "component": "STARCH"
+    }
+   ],
+   "steps": [
+    "Cuire les pâtes.",
+    "Dorer la dinde en lanières, ajouter les champignons 5 min.",
+    "Ajouter la crème, laisser réduire 2 min."
+   ],
+   "keepsDays": 1,
+   "freezes": false,
+   "tags": [
+    "rapide",
+    "enfants"
+   ],
+   "bases": {
+    "b_veg_prep": 3
+   }
+  },
+  {
+   "id": "tofu_brocoli",
+   "name": "Tofu sauté au brocoli, riz",
+   "activeMin": 15,
+   "totalMin": 20,
+   "ingredients": [
+    {
+     "foodId": "tofu",
+     "grams": 150.0,
+     "component": "PROTEIN"
+    },
+    {
+     "foodId": "broccoli",
+     "grams": 150.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "soy_sauce",
+     "grams": 15.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "rice",
+     "grams": 180.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "rapeseed_oil",
+     "grams": 8.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Dorer le tofu en cubes 8 min.",
+    "Ajouter le brocoli en fleurettes, 5 min avec un fond d'eau.",
+    "Sauce soja ; servir avec le riz."
+   ],
+   "keepsDays": 2,
+   "freezes": false,
+   "tags": [
+    "végétarien",
+    "rapide"
+   ],
+   "bases": {
+    "b_rice": 3,
+    "b_veg_prep": 3
+   }
+  },
+  {
+   "id": "pates_thon_tomate",
+   "name": "Pâtes au thon et à la tomate",
+   "activeMin": 10,
+   "totalMin": 15,
+   "ingredients": [
+    {
+     "foodId": "pasta",
+     "grams": 220.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "tuna",
+     "grams": 100.0,
+     "component": "PROTEIN",
+     "substitute": "chickpeas"
+    },
+    {
+     "foodId": "tomato_sauce",
+     "grams": 100.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "olives",
+     "grams": 15.0,
+     "component": "TOPPING",
+     "optional": true
+    },
+    {
+     "foodId": "parmesan",
+     "grams": 8.0,
+     "component": "TOPPING",
+     "optional": true
+    }
+   ],
+   "steps": [
+    "Cuire les pâtes.",
+    "Chauffer la sauce tomate avec le thon émietté.",
+    "Mélanger, ajouter olives et parmesan."
+   ],
+   "keepsDays": 1,
+   "freezes": false,
+   "tags": [
+    "rapide",
+    "enfants"
+   ],
+   "bases": {
+    "b_tomato_sauce": 5
+   }
+  },
+  {
+   "id": "lasagnes",
+   "name": "Lasagnes à la bolognaise",
+   "activeMin": 25,
+   "totalMin": 70,
+   "ingredients": [
+    {
+     "foodId": "pasta",
+     "grams": 180.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "beef5",
+     "grams": 100.0,
+     "component": "PROTEIN",
+     "substitute": "red_lentils"
+    },
+    {
+     "foodId": "tomato_crushed",
+     "grams": 120.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "milk",
+     "grams": 80.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "flour",
+     "grams": 8.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "butter",
+     "grams": 8.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "grated_cheese",
+     "grams": 25.0,
+     "component": "TOPPING"
+    }
+   ],
+   "steps": [
+    "Préparer la bolognaise.",
+    "Béchamel : beurre, farine, lait, 5 min en fouettant.",
+    "Alterner feuilles, bolognaise, béchamel ; fromage ; four 180 °C, 40 min."
+   ],
+   "keepsDays": 3,
+   "freezes": true,
+   "tags": [
+    "enfants",
+    "four"
+   ],
+   "bases": {
+    "b_bolognese": 15
+   }
+  },
+  {
+   "id": "soupe_tartines",
+   "name": "Soupe de légumes et tartines au comté",
+   "activeMin": 10,
+   "totalMin": 35,
+   "ingredients": [
+    {
+     "foodId": "veg_soup",
+     "grams": 400.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "bread",
+     "grams": 70.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "comte",
+     "grams": 30.0,
+     "component": "PROTEIN"
+    }
+   ],
+   "steps": [
+    "Cuire les légumes coupés 25 min dans l'eau avec un bouillon cube, mixer.",
+    "Griller le pain avec le comté."
+   ],
+   "keepsDays": 4,
+   "freezes": true,
+   "tags": [
+    "végétarien",
+    "hiver"
+   ]
+  },
+  {
+   "id": "risotto_champignons",
+   "name": "Risotto aux champignons",
+   "activeMin": 25,
+   "totalMin": 30,
+   "ingredients": [
+    {
+     "foodId": "rice",
+     "grams": 230.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "mushrooms",
+     "grams": 120.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "onion",
+     "grams": 30.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "parmesan",
+     "grams": 15.0,
+     "component": "TOPPING"
+    },
+    {
+     "foodId": "stock",
+     "grams": 5.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "butter",
+     "grams": 8.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Revenir l'oignon, nacrer le riz.",
+    "Ajouter le bouillon louche par louche 18 min en remuant.",
+    "Ajouter les champignons poêlés, le parmesan et le beurre."
+   ],
+   "keepsDays": 1,
+   "freezes": false,
+   "tags": [
+    "végétarien"
+   ]
+  },
+  {
+   "id": "poulet_roti_legumes",
+   "name": "Cuisses de poulet rôties et légumes du soleil",
+   "activeMin": 15,
+   "totalMin": 50,
+   "ingredients": [
+    {
+     "foodId": "chicken_thigh",
+     "grams": 150.0,
+     "component": "PROTEIN",
+     "substitute": "chickpeas"
+    },
+    {
+     "foodId": "zucchini",
+     "grams": 100.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "pepper",
+     "grams": 80.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "eggplant",
+     "grams": 80.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "onion",
+     "grams": 30.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "potato",
+     "grams": 180.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "olive_oil",
+     "grams": 10.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Couper légumes et pommes de terre, les étaler sur la plaque.",
+    "Poser les cuisses de poulet, huile, herbes, sel.",
+    "Four 200 °C, 45 min."
+   ],
+   "keepsDays": 3,
+   "freezes": false,
+   "tags": [
+    "four"
+   ],
+   "bases": {
+    "b_roast_veg": 12,
+    "b_potato": 3
+   }
+  },
+  {
+   "id": "boulettes_tomate",
+   "name": "Boulettes de bœuf à la tomate, semoule",
+   "activeMin": 20,
+   "totalMin": 30,
+   "ingredients": [
+    {
+     "foodId": "beef5",
+     "grams": 120.0,
+     "component": "PROTEIN",
+     "substitute": "chickpeas"
+    },
+    {
+     "foodId": "tomato_sauce",
+     "grams": 120.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "semolina",
+     "grams": 180.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "spices",
+     "grams": 2.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Former des boulettes avec la viande et les épices.",
+    "Les dorer puis les mijoter 15 min dans la sauce tomate.",
+    "Gonfler la semoule."
+   ],
+   "keepsDays": 3,
+   "freezes": true,
+   "tags": [
+    "enfants"
+   ],
+   "bases": {
+    "b_tomato_sauce": 8
+   }
+  },
+  {
+   "id": "couscous_express",
+   "name": "Couscous express poulet et légumes",
+   "activeMin": 20,
+   "totalMin": 40,
+   "ingredients": [
+    {
+     "foodId": "semolina",
+     "grams": 200.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "chicken_thigh",
+     "grams": 120.0,
+     "component": "PROTEIN",
+     "substitute": "chickpeas"
+    },
+    {
+     "foodId": "chickpeas",
+     "grams": 50.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "carrot",
+     "grams": 80.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "zucchini",
+     "grams": 100.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "tomato_crushed",
+     "grams": 80.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "spices",
+     "grams": 3.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Dorer le poulet avec les épices.",
+    "Ajouter carottes, courgettes, tomates, pois chiches et un verre d'eau, mijoter 25 min.",
+    "Gonfler la semoule."
+   ],
+   "keepsDays": 3,
+   "freezes": true,
+   "tags": [],
+   "bases": {
+    "b_veg_prep": 5
+   }
+  },
+  {
+   "id": "poke_saumon",
+   "name": "Poke bowl au saumon",
+   "activeMin": 15,
+   "totalMin": 15,
+   "ingredients": [
+    {
+     "foodId": "salmon",
+     "grams": 110.0,
+     "component": "PROTEIN",
+     "substitute": "tofu"
+    },
+    {
+     "foodId": "rice",
+     "grams": 180.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "avocado",
+     "grams": 50.0,
+     "component": "TOPPING"
+    },
+    {
+     "foodId": "cucumber",
+     "grams": 60.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "carrot",
+     "grams": 40.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "soy_sauce",
+     "grams": 10.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Couper le saumon très frais en dés, mariner 5 min dans la sauce soja.",
+    "Tailler concombre, carotte, avocat.",
+    "Dresser sur le riz tiède."
+   ],
+   "keepsDays": 0,
+   "freezes": false,
+   "tags": [
+    "rapide",
+    "été"
+   ],
+   "bases": {
+    "b_rice": 5,
+    "b_veg_prep": 4
+   }
+  },
+  {
+   "id": "quesadillas",
+   "name": "Quesadillas haricots rouges et fromage",
+   "activeMin": 10,
+   "totalMin": 15,
+   "ingredients": [
+    {
+     "foodId": "tortilla",
+     "grams": 120.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "red_beans",
+     "grams": 100.0,
+     "component": "PROTEIN"
+    },
+    {
+     "foodId": "grated_cheese",
+     "grams": 40.0,
+     "component": "TOPPING"
+    },
+    {
+     "foodId": "corn",
+     "grams": 40.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "pepper",
+     "grams": 50.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "salad",
+     "grams": 50.0,
+     "component": "VEGETABLE"
+    }
+   ],
+   "steps": [
+    "Écraser grossièrement les haricots avec le maïs et le poivron.",
+    "Garnir une galette, fromage, refermer.",
+    "Dorer 3 min par face ; servir avec la salade."
+   ],
+   "keepsDays": 0,
+   "freezes": false,
+   "tags": [
+    "rapide",
+    "végétarien",
+    "enfants"
+   ],
+   "bases": {
+    "b_veg_prep": 3
+   }
+  },
+  {
+   "id": "carbonara",
+   "name": "Pâtes à la carbonara",
+   "activeMin": 15,
+   "totalMin": 15,
+   "ingredients": [
+    {
+     "foodId": "pasta",
+     "grams": 220.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "bacon",
+     "grams": 50.0,
+     "component": "PROTEIN",
+     "substitute": "mushrooms"
+    },
+    {
+     "foodId": "egg",
+     "grams": 55.0,
+     "component": "PROTEIN"
+    },
+    {
+     "foodId": "parmesan",
+     "grams": 15.0,
+     "component": "TOPPING"
+    },
+    {
+     "foodId": "cream",
+     "grams": 20.0,
+     "component": "SAUCE",
+     "optional": true
+    }
+   ],
+   "steps": [
+    "Cuire les pâtes.",
+    "Dorer les lardons.",
+    "Hors du feu, mélanger pâtes, lardons, œuf battu et parmesan."
+   ],
+   "keepsDays": 0,
+   "freezes": false,
+   "tags": [
+    "rapide",
+    "enfants"
+   ]
+  },
+  {
+   "id": "oeufs_cocotte",
+   "name": "Œufs cocotte aux épinards et mouillettes",
+   "activeMin": 5,
+   "totalMin": 15,
+   "ingredients": [
+    {
+     "foodId": "egg",
+     "grams": 110.0,
+     "component": "PROTEIN"
+    },
+    {
+     "foodId": "spinach",
+     "grams": 120.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "cream",
+     "grams": 20.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "bread",
+     "grams": 70.0,
+     "component": "STARCH"
+    }
+   ],
+   "steps": [
+    "Répartir épinards et crème dans des ramequins, casser les œufs.",
+    "Four 180 °C au bain-marie, 10 min.",
+    "Servir avec le pain grillé."
+   ],
+   "keepsDays": 0,
+   "freezes": false,
+   "tags": [
+    "rapide",
+    "végétarien"
+   ]
+  },
+  {
+   "id": "salade_nicoise",
+   "name": "Salade niçoise",
+   "activeMin": 15,
+   "totalMin": 15,
+   "ingredients": [
+    {
+     "foodId": "tuna",
+     "grams": 80.0,
+     "component": "PROTEIN",
+     "substitute": "chickpeas"
+    },
+    {
+     "foodId": "egg",
+     "grams": 55.0,
+     "component": "PROTEIN"
+    },
+    {
+     "foodId": "potato",
+     "grams": 150.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "green_beans",
+     "grams": 100.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "tomato",
+     "grams": 100.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "olives",
+     "grams": 15.0,
+     "component": "TOPPING",
+     "optional": true
+    },
+    {
+     "foodId": "vinaigrette",
+     "grams": 15.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Cuire pommes de terre, haricots et œufs (ou utiliser ceux du batch).",
+    "Couper tomates et pommes de terre.",
+    "Assembler avec thon, olives et vinaigrette."
+   ],
+   "keepsDays": 1,
+   "freezes": false,
+   "tags": [
+    "été",
+    "boîte à lunch"
+   ],
+   "bases": {
+    "b_potato": 5,
+    "b_eggs": 3
+   }
+  },
+  {
+   "id": "poulet_basquaise",
+   "name": "Poulet basquaise et riz",
+   "activeMin": 15,
+   "totalMin": 40,
+   "ingredients": [
+    {
+     "foodId": "chicken_thigh",
+     "grams": 130.0,
+     "component": "PROTEIN",
+     "substitute": "chickpeas"
+    },
+    {
+     "foodId": "pepper",
+     "grams": 120.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "tomato_crushed",
+     "grams": 100.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "onion",
+     "grams": 40.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "rice",
+     "grams": 180.0,
+     "component": "STARCH"
+    }
+   ],
+   "steps": [
+    "Dorer le poulet.",
+    "Ajouter oignons et poivrons émincés, puis les tomates.",
+    "Mijoter 25 min ; servir avec le riz."
+   ],
+   "keepsDays": 3,
+   "freezes": true,
+   "tags": [],
+   "bases": {
+    "b_rice": 3,
+    "b_veg_prep": 3
+   }
+  },
+  {
+   "id": "veloute_butternut",
+   "name": "Velouté de butternut et tartines",
+   "activeMin": 15,
+   "totalMin": 35,
+   "ingredients": [
+    {
+     "foodId": "butternut",
+     "grams": 300.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "cream",
+     "grams": 20.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "onion",
+     "grams": 30.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "bread",
+     "grams": 60.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "bacon",
+     "grams": 30.0,
+     "component": "PROTEIN",
+     "optional": true
+    },
+    {
+     "foodId": "comte",
+     "grams": 20.0,
+     "component": "TOPPING",
+     "optional": true
+    }
+   ],
+   "steps": [
+    "Éplucher et couper la courge, la cuire 20 min avec l'oignon.",
+    "Mixer avec la crème.",
+    "Servir avec tartines grillées et lardons dorés."
+   ],
+   "keepsDays": 4,
+   "freezes": true,
+   "tags": [
+    "hiver"
+   ]
+  },
+  {
+   "id": "burgers",
+   "name": "Burgers maison et frites au four",
+   "activeMin": 15,
+   "totalMin": 30,
+   "ingredients": [
+    {
+     "foodId": "burger_bun",
+     "grams": 80.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "beef5",
+     "grams": 125.0,
+     "component": "PROTEIN",
+     "substitute": "egg"
+    },
+    {
+     "foodId": "emmental",
+     "grams": 20.0,
+     "component": "TOPPING",
+     "optional": true
+    },
+    {
+     "foodId": "tomato",
+     "grams": 40.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "salad",
+     "grams": 20.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "fries",
+     "grams": 180.0,
+     "component": "STARCH"
+    }
+   ],
+   "steps": [
+    "Enfourner les frites 25 min à 220 °C.",
+    "Cuire les steaks, fondre le fromage dessus.",
+    "Monter les burgers."
+   ],
+   "keepsDays": 0,
+   "freezes": false,
+   "tags": [
+    "enfants"
+   ],
+   "bases": {
+    "b_veg_prep": 2
+   }
+  },
+  {
+   "id": "gratin_courgettes",
+   "name": "Gratin de courgettes et riz",
+   "activeMin": 10,
+   "totalMin": 40,
+   "ingredients": [
+    {
+     "foodId": "zucchini",
+     "grams": 250.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "egg",
+     "grams": 55.0,
+     "component": "PROTEIN"
+    },
+    {
+     "foodId": "cream",
+     "grams": 40.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "grated_cheese",
+     "grams": 30.0,
+     "component": "TOPPING"
+    },
+    {
+     "foodId": "rice",
+     "grams": 150.0,
+     "component": "STARCH"
+    }
+   ],
+   "steps": [
+    "Précuire les courgettes en rondelles 5 min.",
+    "Mélanger œuf, crème, fromage ; verser sur les courgettes.",
+    "Four 200 °C, 25 min ; servir avec le riz."
+   ],
+   "keepsDays": 2,
+   "freezes": false,
+   "tags": [
+    "végétarien",
+    "four"
+   ],
+   "bases": {
+    "b_rice": 3
+   }
+  },
+  {
+   "id": "saumon_quinoa",
+   "name": "Pavé de saumon, quinoa et brocoli",
+   "activeMin": 10,
+   "totalMin": 20,
+   "ingredients": [
+    {
+     "foodId": "salmon",
+     "grams": 125.0,
+     "component": "PROTEIN",
+     "substitute": "egg"
+    },
+    {
+     "foodId": "quinoa",
+     "grams": 170.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "broccoli",
+     "grams": 150.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "lemon",
+     "grams": 15.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Cuire le quinoa et le brocoli.",
+    "Cuire le saumon côté peau 6 min puis 2 min de l'autre côté.",
+    "Arroser de citron."
+   ],
+   "keepsDays": 1,
+   "freezes": false,
+   "tags": [
+    "rapide"
+   ],
+   "bases": {
+    "b_quinoa": 3,
+    "b_veg_prep": 3
+   }
+  },
+  {
+   "id": "pates_pesto_mozza",
+   "name": "Pâtes au pesto, tomates et mozzarella",
+   "activeMin": 10,
+   "totalMin": 15,
+   "ingredients": [
+    {
+     "foodId": "pasta",
+     "grams": 220.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "pesto",
+     "grams": 25.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "tomato",
+     "grams": 100.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "mozzarella",
+     "grams": 60.0,
+     "component": "PROTEIN"
+    }
+   ],
+   "steps": [
+    "Cuire les pâtes.",
+    "Mélanger avec le pesto.",
+    "Ajouter tomates et mozzarella en dés (se mange aussi froid)."
+   ],
+   "keepsDays": 1,
+   "freezes": false,
+   "tags": [
+    "rapide",
+    "végétarien",
+    "enfants",
+    "boîte à lunch"
+   ]
+  },
+  {
+   "id": "chou_fleur_roti",
+   "name": "Chou-fleur rôti, pois chiches et semoule",
+   "activeMin": 10,
+   "totalMin": 35,
+   "ingredients": [
+    {
+     "foodId": "cauliflower",
+     "grams": 200.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "chickpeas",
+     "grams": 120.0,
+     "component": "PROTEIN"
+    },
+    {
+     "foodId": "semolina",
+     "grams": 150.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "spices",
+     "grams": 3.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "olive_oil",
+     "grams": 10.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "greek_yogurt",
+     "grams": 40.0,
+     "component": "SAUCE",
+     "optional": true
+    }
+   ],
+   "steps": [
+    "Fleurettes de chou-fleur et pois chiches, huile et épices.",
+    "Four 210 °C, 25 min.",
+    "Servir sur la semoule avec le yaourt."
+   ],
+   "keepsDays": 2,
+   "freezes": false,
+   "tags": [
+    "végétarien",
+    "four"
+   ],
+   "bases": {
+    "b_veg_prep": 3
+   }
+  },
+  {
+   "id": "tartines_avocat_oeuf",
+   "name": "Tartines avocat et œuf",
+   "activeMin": 10,
+   "totalMin": 15,
+   "ingredients": [
+    {
+     "foodId": "bread",
+     "grams": 100.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "avocado",
+     "grams": 75.0,
+     "component": "TOPPING"
+    },
+    {
+     "foodId": "egg",
+     "grams": 110.0,
+     "component": "PROTEIN"
+    },
+    {
+     "foodId": "tomato",
+     "grams": 60.0,
+     "component": "VEGETABLE"
+    }
+   ],
+   "steps": [
+    "Cuire les œufs mollets 6 min.",
+    "Écraser l'avocat sur le pain grillé.",
+    "Ajouter tomate et œuf."
+   ],
+   "keepsDays": 0,
+   "freezes": false,
+   "tags": [
+    "rapide",
+    "végétarien"
+   ],
+   "bases": {
+    "b_eggs": 5
+   }
+  },
+  {
+   "id": "boeuf_poivrons_nouilles",
+   "name": "Bœuf sauté aux poivrons et nouilles",
+   "activeMin": 15,
+   "totalMin": 15,
+   "ingredients": [
+    {
+     "foodId": "rumsteak",
+     "grams": 130.0,
+     "component": "PROTEIN",
+     "substitute": "tofu"
+    },
+    {
+     "foodId": "pepper",
+     "grams": 120.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "onion",
+     "grams": 30.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "noodles",
+     "grams": 200.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "soy_sauce",
+     "grams": 15.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Cuire les nouilles.",
+    "Saisir le bœuf en lamelles 2 min, réserver.",
+    "Sauter poivrons et oignon, ajouter bœuf, nouilles et soja."
+   ],
+   "keepsDays": 1,
+   "freezes": false,
+   "tags": [
+    "rapide"
+   ],
+   "bases": {
+    "b_veg_prep": 4
+   }
+  },
+  {
+   "id": "crevettes_ail",
+   "name": "Crevettes à l'ail, courgettes et riz",
+   "activeMin": 15,
+   "totalMin": 20,
+   "ingredients": [
+    {
+     "foodId": "shrimp",
+     "grams": 130.0,
+     "component": "PROTEIN",
+     "substitute": "chicken"
+    },
+    {
+     "foodId": "garlic",
+     "grams": 5.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "zucchini",
+     "grams": 150.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "rice",
+     "grams": 180.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "olive_oil",
+     "grams": 10.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Sauter les courgettes en dés 6 min.",
+    "Ajouter crevettes et ail, 3 min.",
+    "Servir avec le riz."
+   ],
+   "keepsDays": 1,
+   "freezes": false,
+   "tags": [
+    "rapide"
+   ],
+   "bases": {
+    "b_rice": 3
+   }
+  },
+  {
+   "id": "moussaka_express",
+   "name": "Moussaka express",
+   "activeMin": 20,
+   "totalMin": 50,
+   "ingredients": [
+    {
+     "foodId": "eggplant",
+     "grams": 200.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "beef5",
+     "grams": 100.0,
+     "component": "PROTEIN",
+     "substitute": "red_lentils"
+    },
+    {
+     "foodId": "tomato_crushed",
+     "grams": 100.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "greek_yogurt",
+     "grams": 50.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "grated_cheese",
+     "grams": 20.0,
+     "component": "TOPPING"
+    },
+    {
+     "foodId": "onion",
+     "grams": 30.0,
+     "component": "VEGETABLE"
+    }
+   ],
+   "steps": [
+    "Rôtir les aubergines en tranches 20 min.",
+    "Viande aux oignons et tomates, 10 min.",
+    "Alterner dans un plat, napper de yaourt et fromage, four 200 °C 20 min."
+   ],
+   "keepsDays": 3,
+   "freezes": true,
+   "tags": [
+    "four"
+   ],
+   "bases": {
+    "b_beef_mince": 8,
+    "b_roast_veg": 10
+   }
+  },
+  {
+   "id": "salade_pates_poulet",
+   "name": "Salade de pâtes poulet-pesto",
+   "activeMin": 10,
+   "totalMin": 15,
+   "ingredients": [
+    {
+     "foodId": "pasta",
+     "grams": 200.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "chicken",
+     "grams": 100.0,
+     "component": "PROTEIN",
+     "substitute": "mozzarella"
+    },
+    {
+     "foodId": "pesto",
+     "grams": 20.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "tomato",
+     "grams": 80.0,
+     "component": "VEGETABLE"
+    }
+   ],
+   "steps": [
+    "Cuire les pâtes, les rafraîchir.",
+    "Mélanger avec pesto, tomates et poulet en dés."
+   ],
+   "keepsDays": 2,
+   "freezes": false,
+   "tags": [
+    "rapide",
+    "boîte à lunch",
+    "été"
+   ],
+   "bases": {
+    "b_chicken": 6
+   }
+  },
+  {
+   "id": "gratin_chou_fleur",
+   "name": "Gratin de chou-fleur au jambon",
+   "activeMin": 15,
+   "totalMin": 40,
+   "ingredients": [
+    {
+     "foodId": "cauliflower",
+     "grams": 250.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "ham",
+     "grams": 60.0,
+     "component": "PROTEIN",
+     "optional": true
+    },
+    {
+     "foodId": "milk",
+     "grams": 100.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "flour",
+     "grams": 10.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "butter",
+     "grams": 8.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "grated_cheese",
+     "grams": 30.0,
+     "component": "TOPPING"
+    },
+    {
+     "foodId": "potato",
+     "grams": 150.0,
+     "component": "STARCH"
+    }
+   ],
+   "steps": [
+    "Cuire chou-fleur et pommes de terre 12 min à la vapeur.",
+    "Béchamel : beurre, farine, lait.",
+    "Mélanger avec le jambon, fromage dessus, four 200 °C 20 min."
+   ],
+   "keepsDays": 2,
+   "freezes": false,
+   "tags": [
+    "four",
+    "hiver"
+   ],
+   "bases": {
+    "b_veg_prep": 3,
+    "b_potato": 4
+   }
+  },
+  {
+   "id": "poulet_teriyaki",
+   "name": "Poulet teriyaki, brocoli et riz",
+   "activeMin": 15,
+   "totalMin": 20,
+   "ingredients": [
+    {
+     "foodId": "chicken",
+     "grams": 130.0,
+     "component": "PROTEIN",
+     "substitute": "tofu"
+    },
+    {
+     "foodId": "soy_sauce",
+     "grams": 15.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "honey",
+     "grams": 8.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "broccoli",
+     "grams": 150.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "rice",
+     "grams": 180.0,
+     "component": "STARCH"
+    }
+   ],
+   "steps": [
+    "Saisir le poulet en morceaux.",
+    "Ajouter soja et miel, laisser caraméliser 3 min.",
+    "Servir avec brocoli vapeur et riz."
+   ],
+   "keepsDays": 2,
+   "freezes": false,
+   "tags": [
+    "rapide",
+    "enfants"
+   ],
+   "bases": {
+    "b_rice": 3,
+    "b_veg_prep": 3
+   }
+  },
+  {
+   "id": "wok_tofu_cacahuete",
+   "name": "Wok de tofu, légumes et nouilles de riz",
+   "activeMin": 15,
+   "totalMin": 15,
+   "ingredients": [
+    {
+     "foodId": "rice_noodles",
+     "grams": 200.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "tofu",
+     "grams": 130.0,
+     "component": "PROTEIN"
+    },
+    {
+     "foodId": "wok_veg",
+     "grams": 150.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "soy_sauce",
+     "grams": 15.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "peanut_butter",
+     "grams": 15.0,
+     "component": "SAUCE",
+     "optional": true
+    }
+   ],
+   "steps": [
+    "Tremper les nouilles de riz dans l'eau bouillante 5 min.",
+    "Dorer le tofu, ajouter les légumes 5 min.",
+    "Ajouter nouilles, soja et beurre de cacahuète détendu à l'eau."
+   ],
+   "keepsDays": 1,
+   "freezes": false,
+   "tags": [
+    "rapide",
+    "végétarien"
+   ]
+  },
+  {
+   "id": "pdt_sautees_oeufs",
+   "name": "Pommes de terre sautées, œufs au plat et haricots verts",
+   "activeMin": 15,
+   "totalMin": 20,
+   "ingredients": [
+    {
+     "foodId": "potato",
+     "grams": 220.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "egg",
+     "grams": 110.0,
+     "component": "PROTEIN"
+    },
+    {
+     "foodId": "green_beans",
+     "grams": 150.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "butter",
+     "grams": 8.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Couper les pommes de terre cuites, les dorer 10 min.",
+    "Cuire les haricots verts.",
+    "Cuire les œufs au plat."
+   ],
+   "keepsDays": 0,
+   "freezes": false,
+   "tags": [
+    "rapide",
+    "végétarien",
+    "enfants"
+   ],
+   "bases": {
+    "b_potato": 8
+   }
+  },
+  {
+   "id": "poelee_chorizo",
+   "name": "Poêlée de légumes, chorizo et riz",
+   "activeMin": 10,
+   "totalMin": 15,
+   "ingredients": [
+    {
+     "foodId": "frozen_veg",
+     "grams": 200.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "chorizo",
+     "grams": 40.0,
+     "component": "PROTEIN",
+     "substitute": "chickpeas"
+    },
+    {
+     "foodId": "rice",
+     "grams": 180.0,
+     "component": "STARCH"
+    }
+   ],
+   "steps": [
+    "Dorer le chorizo en rondelles.",
+    "Ajouter la poêlée surgelée, 10 min.",
+    "Servir avec le riz."
+   ],
+   "keepsDays": 2,
+   "freezes": false,
+   "tags": [
+    "rapide"
+   ],
+   "bases": {
+    "b_rice": 3
+   }
+  }
+ ],
+ "bases": [
+  {
+   "id": "b_rice",
+   "name": "Riz cuit",
+   "activeMin": 3,
+   "totalMin": 20,
+   "equipment": "STOVE",
+   "keepsDays": 4,
+   "foodIds": [
+    "rice",
+    "brown_rice"
+   ],
+   "steps": [
+    "Cuire le riz à l'eau salée, égoutter.",
+    "Laisser refroidir, répartir en boîtes au frigo."
+   ],
+   "freezes": true
+  },
+  {
+   "id": "b_quinoa",
+   "name": "Quinoa cuit",
+   "activeMin": 3,
+   "totalMin": 15,
+   "equipment": "STOVE",
+   "keepsDays": 4,
+   "foodIds": [
+    "quinoa"
+   ],
+   "steps": [
+    "Rincer le quinoa, cuire 12 min dans 2 volumes d'eau.",
+    "Égrainer à la fourchette, refroidir, mettre en boîte."
+   ],
+   "freezes": false
+  },
+  {
+   "id": "b_lentils",
+   "name": "Lentilles cuites",
+   "activeMin": 3,
+   "totalMin": 25,
+   "equipment": "STOVE",
+   "keepsDays": 4,
+   "foodIds": [
+    "lentils"
+   ],
+   "steps": [
+    "Cuire les lentilles 20 min à l'eau non salée avec une feuille de laurier.",
+    "Saler en fin de cuisson, égoutter, refroidir."
+   ],
+   "freezes": true
+  },
+  {
+   "id": "b_potato",
+   "name": "Pommes de terre cuites",
+   "activeMin": 5,
+   "totalMin": 25,
+   "equipment": "STOVE",
+   "keepsDays": 3,
+   "foodIds": [
+    "potato"
+   ],
+   "steps": [
+    "Laver les pommes de terre, cuire 20 min à l'eau ou à la vapeur.",
+    "Refroidir et garder avec la peau."
+   ],
+   "freezes": false
+  },
+  {
+   "id": "b_sweet_potato",
+   "name": "Patates douces rôties",
+   "activeMin": 10,
+   "totalMin": 35,
+   "equipment": "OVEN",
+   "keepsDays": 4,
+   "foodIds": [
+    "sweet_potato"
+   ],
+   "steps": [
+    "Couper les patates douces en cubes, huile, sel, paprika.",
+    "Four 200 °C, 30 min, en remuant à mi-cuisson."
+   ],
+   "freezes": false
+  },
+  {
+   "id": "b_roast_veg",
+   "name": "Légumes rôtis",
+   "activeMin": 15,
+   "totalMin": 40,
+   "equipment": "OVEN",
+   "keepsDays": 4,
+   "foodIds": [
+    "zucchini",
+    "pepper",
+    "eggplant",
+    "onion"
+   ],
+   "steps": [
+    "Tailler courgettes, poivrons, aubergines et oignons en morceaux.",
+    "Huile d'olive, sel, herbes ; four 200 °C, 35 min."
+   ],
+   "freezes": true
+  },
+  {
+   "id": "b_chicken",
+   "name": "Poulet cuit",
+   "activeMin": 10,
+   "totalMin": 30,
+   "equipment": "OVEN",
+   "keepsDays": 3,
+   "foodIds": [
+    "chicken"
+   ],
+   "steps": [
+    "Assaisonner les blancs de poulet (huile, sel, paprika).",
+    "Four 190 °C, 22 min ; laisser reposer puis trancher ou effilocher."
+   ],
+   "freezes": true
+  },
+  {
+   "id": "b_beef_mince",
+   "name": "Viande hachée aux oignons",
+   "activeMin": 10,
+   "totalMin": 15,
+   "equipment": "STOVE",
+   "keepsDays": 3,
+   "foodIds": [
+    "beef5"
+   ],
+   "steps": [
+    "Faire revenir les oignons émincés, ajouter la viande hachée.",
+    "Cuire 8 min en émiettant, saler, poivrer, refroidir."
+   ],
+   "freezes": true
+  },
+  {
+   "id": "b_bolognese",
+   "name": "Sauce bolognaise",
+   "activeMin": 15,
+   "totalMin": 45,
+   "equipment": "STOVE",
+   "keepsDays": 3,
+   "foodIds": [
+    "beef5",
+    "tomato_crushed",
+    "carrot"
+   ],
+   "steps": [
+    "Revenir oignon et carotte hachés, ajouter la viande et la colorer.",
+    "Ajouter les tomates concassées, mijoter 30 min à couvert.",
+    "Répartir en boîtes (se congèle très bien)."
+   ],
+   "freezes": true
+  },
+  {
+   "id": "b_tomato_sauce",
+   "name": "Sauce tomate maison",
+   "activeMin": 10,
+   "totalMin": 30,
+   "equipment": "STOVE",
+   "keepsDays": 5,
+   "foodIds": [
+    "tomato_sauce"
+   ],
+   "steps": [
+    "Revenir un oignon et une gousse d'ail dans l'huile d'olive.",
+    "Ajouter coulis ou tomates concassées, herbes ; mijoter 20 min."
+   ],
+   "freezes": true
+  },
+  {
+   "id": "b_veg_prep",
+   "name": "Légumes lavés et taillés",
+   "activeMin": 20,
+   "totalMin": 20,
+   "equipment": "NONE",
+   "keepsDays": 3,
+   "foodIds": [
+    "carrot",
+    "pepper",
+    "cucumber",
+    "salad",
+    "broccoli",
+    "leek",
+    "mushrooms",
+    "cauliflower"
+   ],
+   "steps": [
+    "Laver et essorer la salade, la garder dans un torchon dans une boîte.",
+    "Éplucher et tailler carottes, poivrons, concombre, brocoli, champignons, poireaux.",
+    "Ranger par légume dans des boîtes hermétiques."
+   ],
+   "freezes": false
+  },
+  {
+   "id": "b_eggs",
+   "name": "Œufs durs",
+   "activeMin": 2,
+   "totalMin": 12,
+   "equipment": "STOVE",
+   "keepsDays": 4,
+   "foodIds": [
+    "egg"
+   ],
+   "steps": [
+    "Plonger les œufs 10 min dans l'eau bouillante.",
+    "Refroidir à l'eau froide, garder avec la coquille."
+   ],
+   "freezes": false
+  }
+ ]
+}

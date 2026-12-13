@@ -1,0 +1,31 @@
+# MAD Cuisine — contexte pour Claude Code
+
+App Android perso (Kotlin + Jetpack Compose) de Mathieu : planification des repas du **foyer** (régimes, allergies, goûts et présences de chacun) en limitant le temps de préparation. Dépôt `demaisonmathieu/mad-cuisine` (push en SSH). Package `com.mathieu.madcuisine`. Réponds en français.
+
+## Build et livraison
+- Même pile que MAD Personal Trainer : Kotlin 2.0.21, Compose BOM 2024.12.01, Material3, AGP 8.7.3, Gradle 8.11.1, minSdk 26, target/compileSdk 35, kotlinx.serialization 1.7.3.
+- CI GitHub Actions (`.github/workflows/build.yml`) : `testDebugUnitTest` + `assembleRelease`, release `v1.0.<run_number>` avec `MADCuisine.apk` ; updater intégré (`update/Updater.kt`).
+- Signature : `app/release.p12` (PKCS12), mot de passe `madcuisine`, alias `mad`.
+- Pas de SDK Android en local : pousser et vérifier l'onglet Actions.
+
+## Recettes
+- `app/src/main/assets/recipes.json` est **généré** par `python3 tools/build_recipes.py` (recettes + bases de batch, vérification des ids d'aliments). Modifier le script, pas le JSON.
+- Quantités pour UNE portion adulte de référence, en grammes tels que mangés (féculents cuits). Composants : protéine, féculent, légumes, sauce, garniture. `optional` (retirable) et `substitute` (remplacement) servent à décliner l'assiette.
+
+## Architecture (`app/src/main/java/com/mathieu/madcuisine/`)
+- `data/` : `MealPlan` (repris de MAD Trainer : aliments pour 100 g, Mifflin-St Jeor, liste de courses avec conversion cuit → sec/cru), `Ingredients` (ingrédients de cuisine en plus, `Trait` de chaque aliment : viande, porc, poisson, lait, gluten…, produits de placard hors courses), `Household` (Member, Recipe, BatchBase, PlannedMeal, WeekPlan, HouseholdSettings, HouseholdState), `RecipeCatalog`, `HouseholdStore` (`household.json`, toutes les écritures via `update`), `LocalPrefs` (clé IA, jamais partagée).
+- `planner/` (Kotlin pur, testé) : `Compatibility` (régime + allergies → substitut, retrait si facultatif, sinon plat impossible ; aliments pas aimés pénalisés ; favoris, goûts), `PortionSplitter` (plat commun décliné : besoins du repas par personne — Mifflin pour un adulte mesuré, repères par âge sinon — coefficient protéine / reste du plat, somme des assiettes = quantités à cuisiner), `WeekPlanner` (glouton avec score : temps actif max du jour, dîners en double → restes le lendemain midi, bases de batch choisies puis utilisées, ingrédients réutilisés, protéines variées ; `alternatives`, `replace`, `refreshAttendees`), `BatchScheduler` (cuissons longues d'abord, four ×2, plaque ×4), `Shopping`.
+- `ui/` : thème Night Track (`Theme.kt`, `NightKit.kt` repris de MAD Trainer), onglets Semaine (`WeekScreen`, `MealSheet`), Cuisine (`CookScreen` : repas du jour ou séance de batch), Courses (`ShoppingScreen`), Foyer (`HouseholdScreen`, `MemberEditor`), plus `RecipesScreen`.
+- `ai/` : `AnthropicClient`, `JsonRepair` (repris de MAD Trainer, pour la génération IA à venir).
+
+## Pièges connus (Compose / Kotlin, comme MAD Trainer)
+- Plusieurs enfants dans un `item {}` de LazyColumn se superposent → les envelopper dans une Column.
+- Éviter les retours étiquetés dans les lambdas composables : utiliser if/else.
+- kotlinx : `String.serializer()`, pas d'API expérimentales.
+
+## Tests unitaires (app/src/test)
+PlannerTest (catalogue, compatibilité, assiettes, besoins enfants, semaine, absences, batch, ordonnancement, remplacement, courses, recettes perso), FoodEstimatorTest, JsonRepairTest, AnthropicClientTest. Les tests lisent `src/main/assets/recipes.json`.
+
+## À venir
+- Étape 3 : synchro du foyer avec Firebase Firestore (connexion anonyme, code d'invitation, règles `firestore.rules`) — nécessite `app/google-services.json`.
+- Étape 4 : IA (génération de la semaine, adaptation de recettes).
