@@ -36,10 +36,40 @@ object Leclerc {
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
-    private val storeRe = Regex("^(https://fd\\d+-courses\\.leclercdrive\\.fr/magasin-(\\d+)-(\\d+)[^/?#]*)/")
+    private val storeRe = Regex("^(https://fd\\d+-courses\\.leclercdrive\\.fr/magasin-(\\d+)-(\\d+)[^/?#.]*)(\\.aspx|/)")
 
-    /** Magasin de la page affichée, s'il s'agit d'une page d'un drive. */
+    /**
+     * Magasin de la page affichée, s'il s'agit d'une page d'un drive : accueil du magasin
+     * `…/magasin-073701-073701-la-riche.aspx` ou page intérieure `…/magasin-073701-073701-La-Riche/rayon-….aspx`.
+     */
     fun store(url: String?): DriveStoreInfo? = url?.let { storeRe.find(it) }?.let { DriveStoreInfo(it.groupValues[1] + "/", it.groupValues[2]) }
+
+    /** Entités HTML des libellés (« Riz parfum&#233; »). */
+    fun decodeHtml(text: String): String {
+        if ('&' !in text) return text
+        val out = StringBuilder()
+        var i = 0
+        while (i < text.length) {
+            val c = text[i]
+            val end = if (c == '&') text.indexOf(';', i) else -1
+            if (end in (i + 2)..(i + 10)) {
+                val name = text.substring(i + 1, end)
+                val decoded = when {
+                    name.startsWith("#x") || name.startsWith("#X") -> name.drop(2).toIntOrNull(16)?.let { String(Character.toChars(it)) }
+                    name.startsWith("#") -> name.drop(1).toIntOrNull()?.let { String(Character.toChars(it)) }
+                    else -> mapOf("amp" to "&", "quot" to "\"", "apos" to "'", "lt" to "<", "gt" to ">", "nbsp" to " ")[name]
+                }
+                if (decoded != null) {
+                    out.append(decoded)
+                    i = end + 1
+                    continue
+                }
+            }
+            out.append(c)
+            i++
+        }
+        return out.toString()
+    }
 
     fun searchUrl(base: String, query: String): String = base + "recherche.aspx?TexteRecherche=" + URLEncoder.encode(query.trim(), "UTF-8")
 
@@ -112,17 +142,20 @@ object Leclerc {
             "l", "litre", "litres" -> amount * 1000 to null
             "cl" -> amount * 10 to null
             "ml" -> amount to null
-            "pièce", "pièces", "piece", "pieces", "unité", "unités", "u", "pce", "pcs", "x" -> null to amount.toInt()
+            "p", "pièce", "pièces", "piece", "pieces", "unité", "unités", "u", "pce", "pcs", "x" -> null to amount.toInt()
             else -> null to null
         }
     }
 
     private fun product(o: JsonObject): DriveHit? {
         val id = o.str("iIdProduit") ?: return null
-        val label = listOfNotNull(o.str("sLibelleLigne1"), o.str("sLibelleLigne2")).joinToString(" ").trim()
+        val label = listOfNotNull(o.str("sLibelleLigne1"), o.str("sLibelleLigne2"))
+            .joinToString(" ") { decodeHtml(it).trim() }.replace(Regex("\\s+"), " ").trim()
         if (label.isEmpty()) return null
         val (grams, units) = content(o.num("nrContenanceTotale"), o.str("sUniteMesureTotale"))
-        val price = o.str("sPrixPromo") ?: o.str("sPrixUnitaire")
+        // Le site renvoie « 0,00 € » comme prix promo quand il n'y en a pas
+        val promo = o.str("sPrixPromo")?.takeIf { p -> p.any { it in '1'..'9' } }
+        val price = promo ?: o.str("sPrixUnitaire")
         return DriveHit(
             DriveProduct(id, label, price, grams, units, o.str("sUrlVignetteProduit")),
             o.num("iQuantitePanier")?.toInt() ?: 0,

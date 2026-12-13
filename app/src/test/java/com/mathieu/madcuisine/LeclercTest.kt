@@ -20,6 +20,11 @@ class LeclercTest {
         assertEquals("053701", s.pointId)
         assertEquals("https://fd9-courses.leclercdrive.fr", s.origin)
         assertNull(Leclerc.store("https://www.leclercdrive.fr/"))
+        // Accueil du magasin, tel que le site y mène après le choix du drive
+        val home = Leclerc.store("https://fd2-courses.leclercdrive.fr/magasin-073701-073701-la-riche.aspx?RedirectByUAFromMobile=1")!!
+        assertEquals("https://fd2-courses.leclercdrive.fr/magasin-073701-073701-la-riche/", home.base)
+        assertEquals("073701", home.pointId)
+        assertEquals("073701", Leclerc.store("https://fd2-courses.leclercdrive.fr/magasin-073701-073701-La-Riche/rayon-327594-Chocolats.aspx")!!.pointId)
         assertEquals(base + "recherche.aspx?TexteRecherche=lait+demi-%C3%A9cr%C3%A9m%C3%A9", Leclerc.searchUrl(base, " lait demi-écrémé "))
     }
 
@@ -31,8 +36,8 @@ class LeclercTest {
         """{"iIdProduit":"2612","sLibelleLigne1":"Lait demi-écrémé","sLibelleLigne2":"Marque Repère, 6 x 1 L",""" +
             """"sPrixUnitaire":"5,34 €","nrContenanceTotale":6,"sUniteMesureTotale":"L","iQuantitePanier":2,"note":"a } in { text"}"""
     private val eggsJson =
-        """{"iIdProduit":3001,"sLibelleLigne1":"Œufs plein air","sLibelleLigne2":"x12","sPrixUnitaire":"3,99 €",""" +
-            """"nrContenanceTotale":"12","sUniteMesureTotale":"pièces"}"""
+        """{"iIdProduit":3001,"sLibelleLigne1":"Oeufs frais De Nos R&#233;gions ","sLibelleLigne2":"Plein Air - x12","sPrixUnitaire":"2,92 €",""" +
+            """"sPrixPromo":"0,00 €","nrContenanceTotale":12,"sUniteMesureTotale":"p"}"""
     private val suggestionJson = """{"iIdProduit":"999","sLibelleLigne1":"Suggestion"}"""
     private val cartJson =
         """var x = {"fClientConnecte":true,"lstProduitsLight":[{"iIdProduit":"2612","iQtePanier":2,"rTotalAPayer":3.1},""" +
@@ -53,6 +58,9 @@ class LeclercTest {
         assertEquals(6000.0, milk.product.contentGrams!!, 0.01)
         assertEquals(2, milk.inCart)
         assertEquals(12, hits[1].product.contentUnits)
+        assertEquals("Oeufs frais De Nos Régions Plein Air - x12", hits[1].product.label)
+        assertEquals("2,92 €", hits[1].product.price)
+        assertEquals("Tom & Jerry's", Leclerc.decodeHtml("Tom &amp; Jerry&#39;s"))
     }
 
     @Test

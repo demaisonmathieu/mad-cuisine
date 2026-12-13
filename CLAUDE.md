@@ -37,7 +37,7 @@ PlannerTest (catalogue, compatibilité, assiettes, besoins enfants, semaine, abs
 
 ## Leclerc Drive (`drive/`, `ui/DriveScreen`)
 - Pas d'API officielle : le site est ouvert dans une WebView de l'appli, l'utilisateur choisit son magasin et se connecte lui-même ; l'appli ne valide jamais la commande.
-- `Leclerc` (pur, testé) : magasin lu dans l'adresse `fdN-courses.leclercdrive.fr/magasin-XXXXXX-XXXXXX-Ville/`, recherche `recherche.aspx?TexteRecherche=`, produits lus dans les widgets `…_pnlElementProduit` (hors `ZeroResultat`), panier `lstProduitsLight`, ajout `POST panier.aspx?op=1` avec `d=<json>` (`iQuantite` = quantité totale visée), quantité d'articles d'après la contenance.
+- `Leclerc` (pur, testé) : magasin lu dans l'adresse (accueil `fdN-courses.leclercdrive.fr/magasin-XXXXXX-XXXXXX-ville.aspx` ou pages `…/magasin-XXXXXX-XXXXXX-Ville/…`), libellés à entités HTML décodées, prix promo « 0,00 € » ignoré, contenance `kg`/`l`/`p`, recherche `recherche.aspx?TexteRecherche=`, produits lus dans les widgets `…_pnlElementProduit` (hors `ZeroResultat`), panier `lstProduitsLight`, ajout `POST panier.aspx?op=1` avec `d=<json>` (`iQuantite` = quantité totale visée), quantité d'articles d'après la contenance.
 - `DriveBridge` : `fetch` exécuté dans la page (cookies et protection anti-robot du site), réponse par l'interface JS `MadDrive`. Requêtes espacées de 1,2 s ; un 403 = vérification du site → recharger la page puis relancer.
 - Aliment → produit choisi une fois, gardé dans `HouseholdState.driveProducts` ; magasin dans `driveStore`. Bouton « Remplir mon panier Leclerc Drive » dans Courses.
 - Format repris du projet communautaire `lborruto/mcp-leclerc-drive` (docs/api-capture.md) : peut casser si le site change.

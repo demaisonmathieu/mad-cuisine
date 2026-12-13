@@ -186,6 +186,13 @@ fun DriveScreen(vm: AppViewModel, onBack: () -> Unit) {
                     }
                 }
 
+                override fun onLoadResource(view: WebView, resUrl: String) {
+                    // Contrôle anti-robot affiché dans un cadre (case à glisser, image…)
+                    if (resUrl.contains("captcha-delivery.com") && !resUrl.endsWith(".js") && !resUrl.contains("/i.js")) {
+                        note("Contrôle anti-robot : ${shortUrl(resUrl)}")
+                    }
+                }
+
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                     val scheme = request.url.scheme ?: ""
                     if (scheme == "http" || scheme == "https") return false
