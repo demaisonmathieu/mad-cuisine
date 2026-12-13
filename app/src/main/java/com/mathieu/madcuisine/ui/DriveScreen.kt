@@ -1,6 +1,23 @@
 package com.mathieu.madcuisine.ui
 
 import android.annotation.SuppressLint
+import android.content.Intent
+import android.graphics.Bitmap
+import android.net.Uri
+import android.os.Build
+import android.webkit.ConsoleMessage
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonPrimitive
+import java.text.SimpleDateFormat
+import java.util.Date
 import android.webkit.CookieManager
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -62,6 +79,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
 
+/** Titre | longueur du texte | contrôle anti-robot (oui/non) | nombre de cadres. */
+private const val PAGE_CHECK_JS = "(function(){var d=document,h=d.documentElement?d.documentElement.outerHTML:'';" +
+    "return [d.title,(d.body?d.body.innerText.trim().length:0),(h.indexOf('captcha-delivery')>=0?'oui':'non')," +
+    "d.getElementsByTagName('iframe').length].join('|');})()"
+
+private fun shortUrl(u: String): String = u.substringAfter("://").substringBefore("?").take(70)
+
 private enum class ItemStatus(val label: String, val color: Color) {
     ADDED("Ajouté", Night.Good),
     PARTIAL("Ajouté en partie", Night.AccentText),
@@ -103,15 +127,82 @@ fun DriveScreen(vm: AppViewModel, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
+    // Diagnostic : ce que fait le site dans l'appli (chargements, erreurs, contrôle anti-robot), copiable
+    val log = remember { mutableStateListOf<String>() }
+    var loadingPct by remember { mutableIntStateOf(100) }
+    var pageInfo by remember { mutableStateOf<String?>(null) }
+    var showLog by remember { mutableStateOf(false) }
+    val clipboard = LocalClipboardManager.current
+    fun note(msg: String) {
+        log += SimpleDateFormat("HH:mm:ss", Locale.FRANCE).format(Date()) + " " + msg
+        if (log.size > 80) log.removeAt(0)
+    }
+
     val webView = remember {
         WebView(context).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             CookieManager.getInstance().setAcceptCookie(true)
             CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+            note("WebView ${WebView.getCurrentWebViewPackage()?.versionName ?: "?"} · Android ${Build.VERSION.RELEASE}")
+            note("Navigateur : ${settings.userAgentString}")
             webViewClient = object : WebViewClient() {
+                override fun onPageStarted(view: WebView, pageUrl: String, favicon: Bitmap?) {
+                    pageInfo = null
+                    note("Chargement : ${shortUrl(pageUrl)}")
+                }
+
                 override fun onPageFinished(view: WebView, pageUrl: String) {
                     url = pageUrl
+                    note("Chargée : ${shortUrl(pageUrl)}")
+                    view.evaluateJavascript(PAGE_CHECK_JS) { raw ->
+                        val info = runCatching { Json.parseToJsonElement(raw).jsonPrimitive.content }.getOrNull()
+                        val parts = info?.split("|") ?: emptyList()
+                        if (parts.size >= 4) {
+                            val (title, textLen, captcha, frames) = parts
+                            note("Page : titre « $title », $textLen caractères de texte, $frames cadre(s), contrôle anti-robot : $captcha")
+                            pageInfo = when {
+                                captcha == "oui" -> "Le site affiche son contrôle anti-robot. S'il te pose une question, réponds-y ; " +
+                                    "si la page reste blanche, le site refuse le navigateur de l'appli (essaie Chrome pour comparer)."
+                                textLen == "0" -> "La page est vide (aucun texte)."
+                                else -> null
+                            }
+                        } else {
+                            note("Contenu de la page illisible ($raw)")
+                        }
+                    }
+                }
+
+                override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                    if (request.isForMainFrame || request.url.host?.contains("captcha") == true) {
+                        note("Erreur ${error.errorCode} « ${error.description} » : ${shortUrl(request.url.toString())}")
+                        if (request.isForMainFrame) pageInfo = "Le site ne s'est pas chargé : ${error.description}"
+                    }
+                }
+
+                override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
+                    if (request.isForMainFrame || request.url.host?.contains("captcha") == true) {
+                        note("HTTP ${response.statusCode} : ${shortUrl(request.url.toString())}")
+                    }
+                }
+
+                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                    val scheme = request.url.scheme ?: ""
+                    if (scheme == "http" || scheme == "https") return false
+                    note("Lien vers une autre appli ignoré : $scheme:")
+                    return true
+                }
+            }
+            webChromeClient = object : WebChromeClient() {
+                override fun onProgressChanged(view: WebView, newProgress: Int) {
+                    loadingPct = newProgress
+                }
+
+                override fun onConsoleMessage(m: ConsoleMessage): Boolean {
+                    if (m.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
+                        note("Erreur de script : ${m.message().take(160)} (${m.sourceId().substringAfterLast('/').take(40)}:${m.lineNumber()})")
+                    }
+                    return true
                 }
             }
             bridge.attach(this)
@@ -198,8 +289,43 @@ fun DriveScreen(vm: AppViewModel, onBack: () -> Unit) {
             }
             TextButton(onClick = { showSite = !showSite }) { Text(if (showSite) "Liste" else "Site") }
         }
+        if (showSite) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    if (loadingPct < 100) "Chargement $loadingPct %" else (url?.let { shortUrl(it) } ?: "…"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Night.Muted,
+                    maxLines = 1,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = { note("Rechargement demandé"); webView.reload() }) { Text("Recharger") }
+                TextButton(onClick = {
+                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url ?: Leclerc.HOME))) }
+                }) { Text("Chrome") }
+                TextButton(onClick = { showLog = !showLog }) { Text(if (showLog) "Masquer" else "Diagnostic") }
+            }
+            if (loadingPct < 100) LinearProgressIndicator(progress = { loadingPct / 100f }, modifier = Modifier.fillMaxWidth())
+            pageInfo?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = Night.AccentText, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
+            }
+        }
         Box(Modifier.weight(1f)) {
             AndroidView(factory = { webView }, modifier = Modifier.fillMaxSize())
+            if (showSite && showLog) {
+                Surface(Modifier.fillMaxWidth().align(Alignment.BottomCenter).heightIn(max = 320.dp), color = Night.Bg.copy(alpha = 0.96f)) {
+                    Column(Modifier.padding(12.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Diagnostic", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                            TextButton(onClick = { clipboard.setText(AnnotatedString(log.joinToString("\n"))) }) { Text("Copier") }
+                        }
+                        LazyColumn(reverseLayout = true) {
+                            items(log.reversed()) { line ->
+                                Text(line, style = MaterialTheme.typography.bodySmall, color = Night.Soft, modifier = Modifier.padding(vertical = 2.dp))
+                            }
+                        }
+                    }
+                }
+            }
             if (!showSite) {
                 Surface(Modifier.fillMaxSize(), color = Night.Bg) {
                     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
