@@ -36,6 +36,20 @@ enum class Component(val label: String) {
     TOPPING("Garniture"),
 }
 
+/** Appareils de cuisine du foyer : une recette n'est proposée que si le foyer a ce qu'il faut. */
+@Serializable
+enum class Appliance(val label: String) {
+    OVEN("Four"),
+    MICROWAVE("Micro-ondes"),
+    AIRFRYER("Air fryer"),
+    BLENDER("Mixeur"),
+    PRESSURE_COOKER("Autocuiseur, Cookeo"),
+    FOOD_PROCESSOR("Robot cuiseur (Thermomix…)"),
+    STEAMER("Cuiseur vapeur"),
+    RICE_COOKER("Cuiseur à riz"),
+    SLOW_COOKER("Mijoteuse"),
+}
+
 /** Repas planifiés : midi et soir (le petit-déjeuner reste libre). */
 @Serializable
 enum class Meal(val label: String) { LUNCH("Midi"), DINNER("Soir") }
@@ -102,6 +116,10 @@ data class Recipe(
     val tags: List<String> = emptyList(),
     /** Bases de batch utilisables → minutes de temps actif économisées si elles sont prêtes. */
     val bases: Map<String, Int> = emptyMap(),
+    /** Appareils nécessaires : chaque groupe demande l'un de ses appareils (ex. four ou air fryer). */
+    val needs: List<List<Appliance>> = emptyList(),
+    /** Minutes de temps actif économisées avec un appareil (robot cuiseur, autocuiseur…). */
+    val faster: Map<Appliance, Int> = emptyMap(),
     /** Recette perso ou générée par l'IA (sinon base intégrée). */
     val custom: Boolean = false,
 )
@@ -122,6 +140,8 @@ data class BatchBase(
     val foodIds: List<String>,
     val steps: List<String> = emptyList(),
     val freezes: Boolean = false,
+    /** Appareils nécessaires, comme pour une recette. */
+    val needs: List<List<Appliance>> = emptyList(),
 )
 
 @Serializable
@@ -138,7 +158,15 @@ data class HouseholdSettings(
     val batchMaxMin: Int = 90,
     /** Cuisiner le dîner en double pour le déjeuner du lendemain. */
     val cookDouble: Boolean = true,
-)
+    /** Équipement de la cuisine. */
+    val appliances: Set<Appliance> = setOf(Appliance.OVEN, Appliance.MICROWAVE, Appliance.BLENDER),
+    /** Nombre de feux (plaques) et de plats qui tiennent ensemble dans le four. */
+    val burners: Int = 4,
+    val ovenDishes: Int = 2,
+) {
+    /** Tous les groupes d'appareils sont couverts. */
+    fun canMake(needs: List<List<Appliance>>): Boolean = needs.all { group -> group.any { it in appliances } }
+}
 
 /** Repas d'une case de la semaine. [day] 0 = lundi. [leftoverFromDay] : restes du dîner de ce jour. */
 @Serializable
@@ -191,4 +219,18 @@ data class HouseholdState(
     val members: List<Member> = emptyList(),
     val customRecipes: List<Recipe> = emptyList(),
     val weeks: List<WeekPlan> = emptyList(),
+    /** Leclerc Drive : adresse du magasin (…/magasin-XXXXXX-XXXXXX-Ville/) et produit choisi pour chaque aliment. */
+    val driveStore: String? = null,
+    val driveProducts: Map<String, DriveProduct> = emptyMap(),
+)
+
+/** Produit Leclerc Drive associé à un aliment ; contenance en grammes (ou ml) ou en unités si connue. */
+@Serializable
+data class DriveProduct(
+    val id: String,
+    val label: String,
+    val price: String? = null,
+    val contentGrams: Double? = null,
+    val contentUnits: Int? = null,
+    val image: String? = null,
 )

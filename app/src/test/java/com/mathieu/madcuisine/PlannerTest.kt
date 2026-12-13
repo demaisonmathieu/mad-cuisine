@@ -1,5 +1,6 @@
 package com.mathieu.madcuisine
 
+import com.mathieu.madcuisine.data.Appliance
 import com.mathieu.madcuisine.data.BatchBase
 import com.mathieu.madcuisine.data.Component
 import com.mathieu.madcuisine.data.Diet
@@ -208,6 +209,31 @@ class PlannerTest {
         assertTrue(items.none { it.food.id in Ingredients.staples })
         val planned = Shopping.cookedEntries(c, week).filter { it.foodId !in Ingredients.staples }.sumOf { it.quantity }
         assertEquals(planned, items.sumOf { it.plannedGrams }, 0.5)
+    }
+
+    @Test
+    fun equipmentDecidesRecipesTimesAndBatch() {
+        // Sans four ni air fryer : aucun gratin, aucune base rôtie
+        val noOven = HouseholdSettings(appliances = setOf(Appliance.MICROWAVE))
+        val c = ctx(settings = noOven)
+        val week = WeekPlanner.plan(c, WeekPlan(monday = 20_440))
+        for (m in week.meals) assertTrue(m.recipeId!!, noOven.canMake(recipes.getValue(m.recipeId!!).needs))
+        assertTrue(week.batch?.items.orEmpty().none { it.baseId == "b_roast_veg" || it.baseId == "b_sweet_potato" })
+        // Four ou air fryer : l'un suffit
+        assertTrue(HouseholdSettings(appliances = setOf(Appliance.AIRFRYER)).canMake(recipes.getValue("steak_frites").needs))
+        assertFalse(HouseholdSettings(appliances = setOf(Appliance.AIRFRYER)).canMake(recipes.getValue("lasagnes").needs))
+        // Robot cuiseur : risotto beaucoup plus court
+        val risotto = recipes.getValue("risotto_champignons")
+        val plain = WeekPlanner.cookTime(risotto, 0, ctx(settings = HouseholdSettings(batchEnabled = false)), emptySet()).first
+        val robot = WeekPlanner.cookTime(
+            risotto, 0, ctx(settings = HouseholdSettings(batchEnabled = false, appliances = setOf(Appliance.FOOD_PROCESSOR))), emptySet(),
+        ).first
+        assertEquals(25, plain)
+        assertEquals(7, robot)
+        // Deux feux : la 3e casserole attend
+        fun b(id: String) = BatchBase(id, id, 2, 20, Equipment.STOVE, 3, emptyList())
+        val (steps, _) = BatchScheduler.schedule(listOf(b("a"), b("b"), b("c")), HouseholdSettings(burners = 2))
+        assertEquals(20, steps[2].startMin)
     }
 
     @Test

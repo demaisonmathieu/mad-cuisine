@@ -83,6 +83,7 @@ fun RecipesScreen(vm: AppViewModel, onBack: () -> Unit) {
         }
         items(list, key = { it.id }) { r ->
             val blocked = s.members.filter { !Compatibility.fit(r, it).ok }.map { it.name }
+            val missing = if (s.settings.canMake(r.needs)) null else needsText(r)
             NightCard(onClick = { shown = r }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -97,6 +98,7 @@ fun RecipesScreen(vm: AppViewModel, onBack: () -> Unit) {
                         if (blocked.isNotEmpty()) {
                             Text("Pas pour : " + blocked.joinToString(", "), style = MaterialTheme.typography.bodySmall, color = Night.Bad)
                         }
+                        missing?.let { Text("Il faut : $it", style = MaterialTheme.typography.bodySmall, color = Night.Bad) }
                     }
                     Text("${RecipeCatalog.kcal(r)} kcal", style = MaterialTheme.typography.bodySmall, color = Night.Soft)
                 }
@@ -130,6 +132,10 @@ private fun RecipeDetail(vm: AppViewModel, r: Recipe, onEdit: () -> Unit, onDism
                     Pill("${r.totalMin} min au total")
                     Pill(if (r.keepsDays > 0) "Se garde ${r.keepsDays} j" else "À manger tout de suite")
                     if (r.freezes) Pill("Se congèle")
+                    if (r.needs.isNotEmpty()) {
+                        Pill(needsText(r), if (s.settings.canMake(r.needs)) Night.Soft else Night.Bad)
+                    }
+                    r.faster.filterKeys { it in s.settings.appliances }.forEach { (a, min) -> Pill("${a.label} : −$min min", Night.Good, Night.GoodContainer) }
                     r.tags.forEach { Pill(it) }
                 }
                 NightCard {
@@ -269,6 +275,10 @@ private fun RecipeEditor(vm: AppViewModel, initial: Recipe, onDismiss: () -> Uni
         )
     }
 }
+
+/** « Four ou air fryer · mixeur ». */
+fun needsText(r: Recipe): String =
+    r.needs.joinToString(" · ") { group -> group.joinToString(" ou ") { it.label.lowercase() } }.replaceFirstChar { it.uppercase() }
 
 private fun guessComponent(foodId: String): Component = when (com.mathieu.madcuisine.data.Ingredients.foods[foodId]?.category) {
     com.mathieu.madcuisine.data.FoodCategory.PROTEIN -> Component.PROTEIN

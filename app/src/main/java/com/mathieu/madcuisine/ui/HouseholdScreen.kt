@@ -32,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mathieu.madcuisine.AppViewModel
+import com.mathieu.madcuisine.data.Appliance
 import com.mathieu.madcuisine.data.Member
 import com.mathieu.madcuisine.planner.PortionSplitter
 import com.mathieu.madcuisine.update.UpdateState
@@ -63,6 +64,7 @@ fun HouseholdScreen(vm: AppViewModel, openRecipes: () -> Unit) {
             }
         }
         item { SettingsCard(vm) }
+        item { EquipmentCard(vm) }
         item {
             OutlinedButton(onClick = openRecipes, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.AutoMirrored.Filled.MenuBook, null)
@@ -117,6 +119,39 @@ private fun SettingsCard(vm: AppViewModel) {
         }
         Text(
             "Les changements s'appliquent à la prochaine génération du menu.",
+            style = MaterialTheme.typography.bodySmall,
+            color = Night.Muted,
+        )
+    }
+}
+
+/** Équipement de la cuisine : les recettes qui demandent un appareil absent ne sont pas proposées. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun EquipmentCard(vm: AppViewModel) {
+    val s by vm.state.collectAsStateWithLifecycle()
+    val st = s.settings
+    val book = vm.book(s)
+    val possible = book.recipes.count { st.canMake(it.needs) }
+    NightCard {
+        Eyebrow("Équipement")
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Appliance.entries.forEach { a ->
+                FilterChip(
+                    selected = a in st.appliances,
+                    onClick = { vm.updateSettings { it.copy(appliances = if (a in it.appliances) it.appliances - a else it.appliances + a) } },
+                    label = { Text(a.label) },
+                )
+            }
+        }
+        LabeledSlider("Feux (plaques)", st.burners, 1..6, 1, suffix = "") { v -> vm.updateSettings { it.copy(burners = v) } }
+        if (Appliance.OVEN in st.appliances) {
+            LabeledSlider("Plats en même temps au four", st.ovenDishes, 1..4, 1, suffix = "") { v -> vm.updateSettings { it.copy(ovenDishes = v) } }
+        }
+        Text(
+            "$possible recettes sur ${book.recipes.size} réalisables avec cet équipement. Le robot cuiseur, l'autocuiseur " +
+                "ou la mijoteuse raccourcissent le temps en cuisine de certaines recettes ; le nombre de feux et la place au four " +
+                "règlent la séance de batch.",
             style = MaterialTheme.typography.bodySmall,
             color = Night.Muted,
         )

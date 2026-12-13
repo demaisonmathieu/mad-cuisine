@@ -219,6 +219,10 @@
    "bases": {
     "b_beef_mince": 8,
     "b_rice": 3
+   },
+   "faster": {
+    "PRESSURE_COOKER": 5,
+    "SLOW_COOKER": 5
    }
   },
   {
@@ -264,7 +268,14 @@
    "tags": [],
    "bases": {
     "b_rice": 3
-   }
+   },
+   "needs": [
+    [
+     "OVEN",
+     "MICROWAVE",
+     "STEAMER"
+    ]
+   ]
   },
   {
    "id": "omelette_pdt",
@@ -380,7 +391,12 @@
    ],
    "bases": {
     "b_veg_prep": 4
-   }
+   },
+   "needs": [
+    [
+     "OVEN"
+    ]
+   ]
   },
   {
    "id": "gratin_pates",
@@ -428,7 +444,12 @@
    ],
    "bases": {
     "b_veg_prep": 3
-   }
+   },
+   "needs": [
+    [
+     "OVEN"
+    ]
+   ]
   },
   {
    "id": "wraps_poulet",
@@ -593,7 +614,13 @@
     "b_quinoa": 3,
     "b_sweet_potato": 10,
     "b_veg_prep": 2
-   }
+   },
+   "needs": [
+    [
+     "OVEN",
+     "AIRFRYER"
+    ]
+   ]
   },
   {
    "id": "croque_monsieur",
@@ -701,7 +728,12 @@
    "bases": {
     "b_tomato_sauce": 3,
     "b_veg_prep": 3
-   }
+   },
+   "needs": [
+    [
+     "OVEN"
+    ]
+   ]
   },
   {
    "id": "cabillaud_puree",
@@ -749,6 +781,10 @@
    "bases": {
     "b_potato": 5,
     "b_veg_prep": 2
+   },
+   "faster": {
+    "STEAMER": 3,
+    "FOOD_PROCESSOR": 5
    }
   },
   {
@@ -832,6 +868,15 @@
    ],
    "bases": {
     "b_veg_prep": 2
+   },
+   "needs": [
+    [
+     "OVEN",
+     "AIRFRYER"
+    ]
+   ],
+   "faster": {
+    "AIRFRYER": 2
    }
   },
   {
@@ -892,6 +937,9 @@
    ],
    "bases": {
     "b_rice": 5
+   },
+   "faster": {
+    "RICE_COOKER": 2
    }
   },
   {
@@ -989,7 +1037,16 @@
    "tags": [
     "végétarien",
     "hiver"
-   ]
+   ],
+   "needs": [
+    [
+     "BLENDER",
+     "FOOD_PROCESSOR"
+    ]
+   ],
+   "faster": {
+    "FOOD_PROCESSOR": 4
+   }
   },
   {
    "id": "gnocchis_pesto",
@@ -1148,6 +1205,15 @@
    "bases": {
     "b_beef_mince": 8,
     "b_potato": 8
+   },
+   "needs": [
+    [
+     "OVEN"
+    ]
+   ],
+   "faster": {
+    "STEAMER": 3,
+    "FOOD_PROCESSOR": 5
    }
   },
   {
@@ -1452,6 +1518,9 @@
    ],
    "bases": {
     "b_lentils": 5
+   },
+   "faster": {
+    "PRESSURE_COOKER": 3
    }
   },
   {
@@ -1651,7 +1720,12 @@
    ],
    "bases": {
     "b_bolognese": 15
-   }
+   },
+   "needs": [
+    [
+     "OVEN"
+    ]
+   ]
   },
   {
    "id": "soupe_tartines",
@@ -1684,7 +1758,17 @@
    "tags": [
     "végétarien",
     "hiver"
-   ]
+   ],
+   "needs": [
+    [
+     "BLENDER",
+     "FOOD_PROCESSOR"
+    ]
+   ],
+   "faster": {
+    "FOOD_PROCESSOR": 4,
+    "PRESSURE_COOKER": 3
+   }
   },
   {
    "id": "risotto_champignons",
@@ -1732,7 +1816,11 @@
    "freezes": false,
    "tags": [
     "végétarien"
-   ]
+   ],
+   "faster": {
+    "FOOD_PROCESSOR": 18,
+    "PRESSURE_COOKER": 15
+   }
   },
   {
    "id": "poulet_roti_legumes",
@@ -1790,7 +1878,13 @@
    "bases": {
     "b_roast_veg": 12,
     "b_potato": 3
-   }
+   },
+   "needs": [
+    [
+     "OVEN",
+     "AIRFRYER"
+    ]
+   ]
   },
   {
    "id": "boulettes_tomate",
@@ -1887,6 +1981,9 @@
    "tags": [],
    "bases": {
     "b_veg_prep": 5
+   },
+   "faster": {
+    "PRESSURE_COOKER": 6
    }
   },
   {
@@ -2079,6 +2176,12 @@
    "tags": [
     "rapide",
     "végétarien"
+   ],
+   "needs": [
+    [
+     "OVEN",
+     "MICROWAVE"
+    ]
    ]
   },
   {
@@ -2185,6 +2288,10 @@
    "bases": {
     "b_rice": 3,
     "b_veg_prep": 3
+   },
+   "faster": {
+    "PRESSURE_COOKER": 5,
+    "SLOW_COOKER": 5
    }
   },
   {
@@ -2235,7 +2342,17 @@
    "freezes": true,
    "tags": [
     "hiver"
-   ]
+   ],
+   "needs": [
+    [
+     "BLENDER",
+     "FOOD_PROCESSOR"
+    ]
+   ],
+   "faster": {
+    "FOOD_PROCESSOR": 6,
+    "PRESSURE_COOKER": 3
+   }
   },
   {
    "id": "burgers",
@@ -2288,6 +2405,15 @@
    ],
    "bases": {
     "b_veg_prep": 2
+   },
+   "needs": [
+    [
+     "OVEN",
+     "AIRFRYER"
+    ]
+   ],
+   "faster": {
+    "AIRFRYER": 2
    }
   },
   {
@@ -2335,7 +2461,12 @@
    ],
    "bases": {
     "b_rice": 3
-   }
+   },
+   "needs": [
+    [
+     "OVEN"
+    ]
+   ]
   },
   {
    "id": "saumon_quinoa",
@@ -2472,7 +2603,13 @@
    ],
    "bases": {
     "b_veg_prep": 3
-   }
+   },
+   "needs": [
+    [
+     "OVEN",
+     "AIRFRYER"
+    ]
+   ]
   },
   {
    "id": "tartines_avocat_oeuf",
@@ -2661,7 +2798,12 @@
    "bases": {
     "b_beef_mince": 8,
     "b_roast_veg": 10
-   }
+   },
+   "needs": [
+    [
+     "OVEN"
+    ]
+   ]
   },
   {
    "id": "salade_pates_poulet",
@@ -2763,7 +2905,12 @@
    "bases": {
     "b_veg_prep": 3,
     "b_potato": 4
-   }
+   },
+   "needs": [
+    [
+     "OVEN"
+    ]
+   ]
   },
   {
    "id": "poulet_teriyaki",
@@ -3020,7 +3167,13 @@
     "Couper les patates douces en cubes, huile, sel, paprika.",
     "Four 200 °C, 30 min, en remuant à mi-cuisson."
    ],
-   "freezes": false
+   "freezes": false,
+   "needs": [
+    [
+     "OVEN",
+     "AIRFRYER"
+    ]
+   ]
   },
   {
    "id": "b_roast_veg",
@@ -3039,7 +3192,13 @@
     "Tailler courgettes, poivrons, aubergines et oignons en morceaux.",
     "Huile d'olive, sel, herbes ; four 200 °C, 35 min."
    ],
-   "freezes": true
+   "freezes": true,
+   "needs": [
+    [
+     "OVEN",
+     "AIRFRYER"
+    ]
+   ]
   },
   {
    "id": "b_chicken",

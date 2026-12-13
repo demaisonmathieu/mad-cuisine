@@ -28,17 +28,57 @@ def I(food, grams, comp, opt=False, sub=None):
     return d
 
 
+APPLIANCES = {"OVEN", "MICROWAVE", "AIRFRYER", "BLENDER", "PRESSURE_COOKER", "FOOD_PROCESSOR", "STEAMER",
+              "RICE_COOKER", "SLOW_COOKER"}
+
+# Appareils nécessaires (chaque groupe : l'un de ces appareils) et minutes actives gagnées avec un appareil.
+OVEN = ["OVEN"]
+ROAST = ["OVEN", "AIRFRYER"]
+MIX = ["BLENDER", "FOOD_PROCESSOR"]
+NEEDS = {
+    "quiche_poireaux": [OVEN], "gratin_pates": [OVEN], "pizza_maison": [OVEN], "hachis_parmentier": [OVEN],
+    "lasagnes": [OVEN], "gratin_courgettes": [OVEN], "moussaka_express": [OVEN], "gratin_chou_fleur": [OVEN],
+    "steak_frites": [ROAST], "burgers": [ROAST], "poulet_roti_legumes": [ROAST], "chou_fleur_roti": [ROAST],
+    "buddha_bowl": [ROAST], "saumon_papillote": [["OVEN", "MICROWAVE", "STEAMER"]],
+    "oeufs_cocotte": [["OVEN", "MICROWAVE"]],
+    "soupe_lentilles_corail": [MIX], "veloute_butternut": [MIX], "soupe_tartines": [MIX],
+}
+FASTER = {
+    "risotto_champignons": {"FOOD_PROCESSOR": 18, "PRESSURE_COOKER": 15},
+    "soupe_lentilles_corail": {"FOOD_PROCESSOR": 4},
+    "veloute_butternut": {"FOOD_PROCESSOR": 6, "PRESSURE_COOKER": 3},
+    "soupe_tartines": {"FOOD_PROCESSOR": 4, "PRESSURE_COOKER": 3},
+    "saucisses_lentilles": {"PRESSURE_COOKER": 3},
+    "poulet_basquaise": {"PRESSURE_COOKER": 5, "SLOW_COOKER": 5},
+    "chili": {"PRESSURE_COOKER": 5, "SLOW_COOKER": 5},
+    "couscous_express": {"PRESSURE_COOKER": 6},
+    "hachis_parmentier": {"STEAMER": 3, "FOOD_PROCESSOR": 5},
+    "cabillaud_puree": {"STEAMER": 3, "FOOD_PROCESSOR": 5},
+    "riz_cantonais": {"RICE_COOKER": 2},
+    "steak_frites": {"AIRFRYER": 2},
+    "burgers": {"AIRFRYER": 2},
+}
+BASE_NEEDS = {"b_sweet_potato": [ROAST], "b_roast_veg": [ROAST]}
+
+
 def R(id, name, active, total, ings, steps, keep=0, freeze=False, tags=(), bases=None):
     d = {"id": id, "name": name, "activeMin": active, "totalMin": total, "ingredients": ings, "steps": steps,
          "keepsDays": keep, "freezes": freeze, "tags": list(tags)}
     if bases:
         d["bases"] = bases
+    if id in NEEDS:
+        d["needs"] = NEEDS[id]
+    if id in FASTER:
+        d["faster"] = FASTER[id]
     return d
 
 
 def B(id, name, active, total, equipment, keep, foods, steps, freeze=False):
-    return {"id": id, "name": name, "activeMin": active, "totalMin": total, "equipment": equipment,
-            "keepsDays": keep, "foodIds": foods, "steps": steps, "freezes": freeze}
+    d = {"id": id, "name": name, "activeMin": active, "totalMin": total, "equipment": equipment,
+         "keepsDays": keep, "foodIds": foods, "steps": steps, "freezes": freeze}
+    if id in BASE_NEEDS:
+        d["needs"] = BASE_NEEDS[id]
+    return d
 
 
 BASES = [
@@ -418,6 +458,13 @@ def main():
             for fid in filter(None, (i["foodId"], i.get("substitute"))):
                 if fid not in ids:
                     errors.append(f"{r['id']} : aliment inconnu {fid}")
+        for group in r.get("needs", []):
+            for a in group:
+                if a not in APPLIANCES:
+                    errors.append(f"{r['id']} : appareil inconnu {a}")
+        for a, saved in r.get("faster", {}).items():
+            if a not in APPLIANCES or saved >= r["activeMin"]:
+                errors.append(f"{r['id']} : gain {a} incorrect")
         for b in r.get("bases", {}):
             if b not in base_ids:
                 errors.append(f"{r['id']} : base inconnue {b}")
@@ -425,6 +472,9 @@ def main():
         for fid in b["foodIds"]:
             if fid not in ids:
                 errors.append(f"{b['id']} : aliment inconnu {fid}")
+    for k in list(NEEDS) + list(FASTER):
+        if k not in seen:
+            errors.append(f"{k} : recette inconnue (appareils)")
     if errors:
         print("\n".join(errors))
         sys.exit(1)

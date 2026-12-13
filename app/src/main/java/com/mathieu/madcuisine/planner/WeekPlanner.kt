@@ -55,7 +55,8 @@ object WeekPlanner {
     /** Temps actif de la recette ce jour-là et bases du batch qu'elle utilise. */
     fun cookTime(r: Recipe, day: Int, ctx: PlanContext, chosen: Set<String>): Pair<Int, List<String>> {
         val used = r.bases.keys.filter { id -> ctx.basesById[id]?.let { baseReady(it, day, ctx.settings, chosen) } == true }.sorted()
-        val saved = used.sumOf { r.bases.getValue(it) }
+        val saved = used.sumOf { r.bases.getValue(it) } +
+            r.faster.filterKeys { it in ctx.settings.appliances }.values.sum()
         return maxOf(5, r.activeMin - saved) to used
     }
 
@@ -64,15 +65,15 @@ object WeekPlanner {
     /** Bases du batch : les plus utiles aux recettes possibles pour tout le foyer, tant que la séance tient dans sa durée. */
     fun chooseBases(ctx: PlanContext, rnd: Random): Set<String> {
         if (!ctx.settings.batchEnabled) return emptySet()
-        val compatible = ctx.book.recipes.filter { Compatibility.fitAll(it, ctx.members).first }
-        val useful = ctx.book.bases
+        val compatible = ctx.book.recipes.filter { ctx.settings.canMake(it.needs) && Compatibility.fitAll(it, ctx.members).first }
+        val useful = ctx.book.bases.filter { ctx.settings.canMake(it.needs) }
             .map { b -> b to compatible.sumOf { it.bases[b.id] ?: 0 } * (1 + rnd.nextDouble() * 0.4) }
             .filter { it.second > 0 }
             .sortedByDescending { it.second }
         val chosen = mutableListOf<BatchBase>()
         for ((b, _) in useful) {
             if (chosen.size >= 4) break
-            if (BatchScheduler.schedule(chosen + b).second <= ctx.settings.batchMaxMin) chosen += b
+            if (BatchScheduler.schedule(chosen + b, ctx.settings).second <= ctx.settings.batchMaxMin) chosen += b
         }
         return chosen.map { it.id }.toSet()
     }
@@ -102,6 +103,7 @@ object WeekPlanner {
         val limit = maxMin(ctx.settings, day)
         val out = mutableListOf<Candidate>()
         for (r in ctx.book.recipes) {
+            if (!ctx.settings.canMake(r.needs)) continue
             val (ok, fit) = Compatibility.fitAll(r, att)
             if (!ok) continue
             if (relax < 1 && r.id in usedRecipes) continue
@@ -253,7 +255,7 @@ object WeekPlanner {
         // Base prévue mais remplacée dans toutes les assiettes : rien à préparer
         val needed = bases.filter { b -> (grams[b.id]?.values?.sum() ?: 0.0) > 0 }
         if (needed.isEmpty()) return null
-        val (steps, duration) = BatchScheduler.schedule(needed)
+        val (steps, duration) = BatchScheduler.schedule(needed, ctx.settings)
         return BatchSession(ctx.settings.batchDay, needed.map { BatchItem(it.id, grams.getValue(it.id)) }, steps, duration)
     }
 }

@@ -134,6 +134,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun deleteRecipe(id: String) = store.update { s -> s.copy(customRecipes = s.customRecipes.filter { it.id != id }) }
 
+    // --- Leclerc Drive ---
+
+    fun saveDriveStore(base: String) = store.update { it.copy(driveStore = base) }
+
+    fun saveDriveProduct(foodId: String, p: com.mathieu.madcuisine.data.DriveProduct) =
+        store.update { it.copy(driveProducts = it.driveProducts + (foodId to p)) }
+
+    fun forgetDriveProduct(foodId: String) = store.update { it.copy(driveProducts = it.driveProducts - foodId) }
+
     // --- Mise à jour ---
 
     private val _update = MutableStateFlow<UpdateState>(UpdateState.Idle)

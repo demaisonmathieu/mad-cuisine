@@ -1,0 +1,95 @@
+package com.mathieu.madcuisine
+
+import com.mathieu.madcuisine.data.DriveProduct
+import com.mathieu.madcuisine.drive.Leclerc
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.net.URLDecoder
+
+class LeclercTest {
+
+    private val base = "https://fd9-courses.leclercdrive.fr/magasin-053701-053701-La-Ville-aux-Dames/"
+
+    @Test
+    fun storeIsReadFromTheUrl() {
+        val s = Leclerc.store(base + "recherche.aspx?TexteRecherche=lait")!!
+        assertEquals(base, s.base)
+        assertEquals("053701", s.pointId)
+        assertEquals("https://fd9-courses.leclercdrive.fr", s.origin)
+        assertNull(Leclerc.store("https://www.leclercdrive.fr/"))
+        assertEquals(base + "recherche.aspx?TexteRecherche=lait+demi-%C3%A9cr%C3%A9m%C3%A9", Leclerc.searchUrl(base, " lait demi-écrémé "))
+    }
+
+    private fun widget(id: String, vararg products: String) =
+        "Utilitaires.widget.initOptions('$id" + "_pnlElementProduit', {\"objContenu\":{\"lstElements\":[" +
+            products.joinToString(",") { "{\"objElement\":$it}" } + "]}});"
+
+    private val milkJson =
+        """{"iIdProduit":"2612","sLibelleLigne1":"Lait demi-écrémé","sLibelleLigne2":"Marque Repère, 6 x 1 L",""" +
+            """"sPrixUnitaire":"5,34 €","nrContenanceTotale":6,"sUniteMesureTotale":"L","iQuantitePanier":2,"note":"a } in { text"}"""
+    private val eggsJson =
+        """{"iIdProduit":3001,"sLibelleLigne1":"Œufs plein air","sLibelleLigne2":"x12","sPrixUnitaire":"3,99 €",""" +
+            """"nrContenanceTotale":"12","sUniteMesureTotale":"pièces"}"""
+    private val suggestionJson = """{"iIdProduit":"999","sLibelleLigne1":"Suggestion"}"""
+    private val cartJson =
+        """var x = {"fClientConnecte":true,"lstProduitsLight":[{"iIdProduit":"2612","iQtePanier":2,"rTotalAPayer":3.1},""" +
+            """{"iIdProduit":"77","iQtePanier":1}]};"""
+
+    private val page = "<html><script>\n" + cartJson + "\n" +
+        widget("ctl00_main_ucResultats_1", milkJson) + "\n" +
+        widget("ctl00_main_ucResultats_2", eggsJson) + "\n" +
+        widget("ctl00_main_ucZeroResultat_3", suggestionJson) + "\n</script></html>"
+
+    @Test
+    fun searchResultsComeFromProductWidgetsOnly() {
+        val hits = Leclerc.searchResults(page)
+        assertEquals(listOf("2612", "3001"), hits.map { it.product.id })
+        val milk = hits[0]
+        assertEquals("Lait demi-écrémé Marque Repère, 6 x 1 L", milk.product.label)
+        assertEquals("5,34 €", milk.product.price)
+        assertEquals(6000.0, milk.product.contentGrams!!, 0.01)
+        assertEquals(2, milk.inCart)
+        assertEquals(12, hits[1].product.contentUnits)
+    }
+
+    @Test
+    fun cartAndLoginAreReadFromAnyPage() {
+        assertEquals(mapOf("2612" to 2, "77" to 1), Leclerc.cart(page))
+        assertTrue(Leclerc.isConnected(page))
+        assertFalse(Leclerc.isConnected("<html></html>"))
+        assertEquals(emptyMap<String, Int>(), Leclerc.cart("<html></html>"))
+    }
+
+    @Test
+    fun addRequestAndResponse() {
+        val body = Leclerc.addBody("2612", 3, "053701", "lait")
+        assertTrue(body.startsWith("d="))
+        val json = URLDecoder.decode(body.removePrefix("d="), "UTF-8")
+        assertTrue(json.contains("\"eTypeAction\":1"))
+        assertTrue(json.contains("\"iIdProduit\":\"2612\""))
+        assertTrue(json.contains("\"iQuantite\":3"))
+        assertTrue(json.contains("\"sNoPointLivraison\":\"053701\""))
+        val response = """[{"sIdUnique":"Panier053701","eTypeEvenement":1,"iQuantitePanier":5},
+            {"sIdUnique":"Produit2612","eTypeEvenement":101,"iQuantitePanier":3}]"""
+        assertEquals(3, Leclerc.quantityAfterAdd(response, "2612"))
+        assertNull(Leclerc.quantityAfterAdd(response, "1"))
+        assertNull(Leclerc.quantityAfterAdd("<html>", "2612"))
+    }
+
+    @Test
+    fun quantitiesFromWhatTheMenuNeeds() {
+        val rice = DriveProduct("1", "Riz basmati 1 kg", contentGrams = 1000.0)
+        assertEquals(1, Leclerc.quantity(960.0, null, rice)) // 5 % de tolérance
+        assertEquals(2, Leclerc.quantity(1200.0, null, rice))
+        val eggs = DriveProduct("2", "Œufs x12", contentUnits = 12)
+        assertEquals(2, Leclerc.quantity(900.0, 14, eggs))
+        assertEquals(1, Leclerc.quantity(500.0, null, DriveProduct("3", "Inconnu")))
+        assertEquals(12, Leclerc.quantity(99_000.0, null, rice))
+        assertEquals(1500.0, Leclerc.content(1.5, "kg").first!!, 0.01)
+        assertEquals(250.0, Leclerc.content(25.0, "cl").first!!, 0.01)
+        assertEquals("Tomates concassées", Leclerc.defaultQuery("Tomates concassées (conserve)"))
+    }
+}

@@ -9,12 +9,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.LocalGroceryStore
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,7 +36,7 @@ import java.time.LocalDate
 
 /** Liste de courses de la semaine, par rayon ; les cases cochées sont partagées avec le foyer. */
 @Composable
-fun ShoppingScreen(vm: AppViewModel) {
+fun ShoppingScreen(vm: AppViewModel, openDrive: () -> Unit) {
     val s by vm.state.collectAsStateWithLifecycle()
     val monday by vm.monday.collectAsStateWithLifecycle()
     val week = vm.week(s, monday)
@@ -63,6 +65,12 @@ fun ShoppingScreen(vm: AppViewModel) {
         if (items.isEmpty()) {
             item { Text("La liste se remplit quand le menu de la semaine est prêt.", color = Night.Muted) }
         } else {
+            item {
+                OutlinedButton(onClick = openDrive, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Filled.LocalGroceryStore, null)
+                    Text("  Remplir mon panier Leclerc Drive")
+                }
+            }
             if (todayIndex in 1..6) item {
                 FilterChip(selected = fromToday, onClick = { fromToday = !fromToday }, label = { Text("À partir d'aujourd'hui seulement") })
             }

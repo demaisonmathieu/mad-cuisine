@@ -8,7 +8,10 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -30,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.mathieu.madcuisine.ui.CookScreen
+import com.mathieu.madcuisine.ui.DriveScreen
 import com.mathieu.madcuisine.ui.HouseholdScreen
 import com.mathieu.madcuisine.ui.MadTheme
 import com.mathieu.madcuisine.ui.Night
@@ -61,10 +65,16 @@ private enum class Tab(val label: String, val icon: ImageVector) {
 private fun AppRoot(vm: AppViewModel) {
     var tab by rememberSaveable { mutableStateOf(Tab.WEEK) }
     var recipes by rememberSaveable { mutableStateOf(false) }
+    var drive by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = recipes || tab != Tab.WEEK) {
         if (recipes) recipes = false else tab = Tab.WEEK
     }
-    Scaffold(
+    if (drive) {
+        // Plein écran : le site du drive a besoin de toute la place
+        Box(Modifier.fillMaxSize().background(Night.Bg).systemBarsPadding().imePadding()) {
+            DriveScreen(vm, onBack = { drive = false })
+        }
+    } else Scaffold(
         containerColor = Night.Bg,
         bottomBar = {
             NavigationBar(containerColor = Night.Surface) {
@@ -92,7 +102,7 @@ private fun AppRoot(vm: AppViewModel) {
             } else when (tab) {
                 Tab.WEEK -> WeekScreen(vm, openRecipes = { recipes = true }, openCook = { tab = Tab.COOK }, openHousehold = { tab = Tab.HOME })
                 Tab.COOK -> CookScreen(vm)
-                Tab.SHOP -> ShoppingScreen(vm)
+                Tab.SHOP -> ShoppingScreen(vm, openDrive = { drive = true })
                 Tab.HOME -> HouseholdScreen(vm, openRecipes = { recipes = true })
             }
         }
