@@ -41,3 +41,8 @@ PlannerTest (catalogue, compatibilité, assiettes, besoins enfants, semaine, abs
 - `DriveBridge` : `fetch` exécuté dans la page (cookies et protection anti-robot du site), réponse par l'interface JS `MadDrive`. Requêtes espacées de 1,2 s ; un 403 = vérification du site → recharger la page puis relancer.
 - Aliment → produit choisi une fois, gardé dans `HouseholdState.driveProducts` ; magasin dans `driveStore`. Bouton « Remplir mon panier Leclerc Drive » dans Courses.
 - Format repris du projet communautaire `lborruto/mcp-leclerc-drive` (docs/api-capture.md) : peut casser si le site change.
+
+## IA (`ai/HouseholdAi`, clé dans Foyer › IA, gardée sur le téléphone)
+- Semaine par l'IA (bouton dans Semaine, envie facultative) : l'IA choisit une recette par case (`meals` slot → id) et propose au plus 3 nouvelles recettes ; `parseWeek` vérifie tout, les nouvelles recettes utilisées sont enregistrées en recettes perso (tag `ia`), puis `WeekPlanner.plan(ctx, week, picks)` suit les choix compatibles (convives, équipement) et calcule restes, batch et portions ; bilan dans `AppViewModel.aiReport`.
+- Recette créée (« avec ce qu'il y a dans le frigo… ») ou adaptée (« Adapter avec l'IA » dans la fiche) : aperçu vérifié, puis Enregistrer ou Retoucher dans l'éditeur.
+- `recipeFrom` : aliments du catalogue seulement (sinon rapprochés par leur nom, sinon retirés), grammes 1–600 par portion adulte, temps bornés, appareils connus, id `ia_<nom>` unique, bases de batch déduites des aliments ; réponse coupée réparée par `JsonRepair`. Tests : `HouseholdAiTest`.

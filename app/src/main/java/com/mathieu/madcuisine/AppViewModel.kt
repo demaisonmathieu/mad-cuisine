@@ -3,6 +3,8 @@ package com.mathieu.madcuisine
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.mathieu.madcuisine.ai.AnthropicClient
+import com.mathieu.madcuisine.ai.HouseholdAi
 import com.mathieu.madcuisine.data.HouseholdSettings
 import com.mathieu.madcuisine.data.HouseholdState
 import com.mathieu.madcuisine.data.HouseholdStore
@@ -40,6 +42,64 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun testAi(key: String, model: String): String? = runCatching {
         com.mathieu.madcuisine.ai.AnthropicClient.complete(key, model.trim().ifEmpty { LocalPrefs.DEFAULT_MODEL }, "Réponds juste OK.", maxTokens = 16)
     }.exceptionOrNull()?.let { it.message ?: it.javaClass.simpleName }
+
+    // --- IA ---
+
+    val hasAi: Boolean get() = prefs.apiKey.isNotBlank()
+
+    /** Génération de la semaine par l'IA en cours : texte d'avancement, null sinon. */
+    val aiBusy = MutableStateFlow<String?>(null)
+
+    /** Bilan de la dernière génération IA (commentaire, remarques) ou erreur. */
+    val aiReport = MutableStateFlow<String?>(null)
+
+    /**
+     * Semaine proposée par l'IA : ses choix de recettes (et ses nouvelles recettes, gardées en recettes perso)
+     * passent par le planificateur, qui vérifie convives, équipement et temps, et calcule restes, batch et portions.
+     */
+    fun generateWeekAi(wish: String) {
+        if (aiBusy.value != null) return
+        val monday = _monday.value
+        viewModelScope.launch {
+            aiBusy.value = "L'IA prépare la semaine…"
+            aiReport.value = null
+            try {
+                val ctx = context(seed = System.nanoTime())
+                val w = week(monday = monday)
+                val reply = AnthropicClient.complete(prefs.apiKey, prefs.model, HouseholdAi.weekPrompt(ctx, w, wish))
+                val result = HouseholdAi.parseWeek(reply, ctx)
+                if (result.picks.isEmpty()) error(result.warnings.firstOrNull() ?: "L'IA n'a proposé aucun repas")
+                result.newRecipes.forEach { saveRecipe(it) }
+                val ctx2 = context(seed = ctx.seed)
+                val planned = WeekPlanner.plan(ctx2, week(monday = monday), result.picks)
+                store.putWeek(planned)
+                // Les déjeuners servis en restes ne comptent pas comme des refus
+                val refused = result.picks.count { (slot, id) ->
+                    val m = planned.meals.firstOrNull { it.slot == slot }
+                    m != null && !m.isLeftover && !m.locked && m.recipeId != id
+                }
+                aiReport.value = buildString {
+                    result.comment?.let { appendLine(it) }
+                    if (result.newRecipes.isNotEmpty()) appendLine("Nouvelles recettes : " + result.newRecipes.joinToString(", ") { it.name } + " (dans tes recettes).")
+                    if (refused > 0) appendLine("$refused choix de l'IA ne convenaient pas (convives, équipement ou restes) et ont été remplacés par le planificateur.")
+                    result.warnings.take(5).forEach { appendLine("• $it") }
+                }.trim().ifEmpty { "Semaine générée par l'IA." }
+            } catch (e: Exception) {
+                aiReport.value = "Échec de l'IA : ${e.message ?: e.javaClass.simpleName}"
+            } finally {
+                aiBusy.value = null
+            }
+        }
+    }
+
+    /** Nouvelle recette (ou [base] adaptée) selon la demande ; rien n'est enregistré avant validation. */
+    suspend fun aiRecipe(request: String, base: Recipe?): HouseholdAi.RecipeResult = try {
+        val ctx = context()
+        val reply = AnthropicClient.complete(prefs.apiKey, prefs.model, HouseholdAi.recipePrompt(ctx, request, base), maxTokens = 4000)
+        HouseholdAi.parseRecipe(reply, ctx)
+    } catch (e: Exception) {
+        HouseholdAi.RecipeResult(null, listOf("Échec de l'IA : ${e.message ?: e.javaClass.simpleName}"))
+    }
 
     /** Recettes intégrées (assets). */
     val builtIn: RecipeBook = RecipeCatalog.parse(app.assets.open("recipes.json").bufferedReader().use { it.readText() })

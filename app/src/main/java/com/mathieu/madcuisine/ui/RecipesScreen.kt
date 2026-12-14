@@ -1,5 +1,13 @@
 package com.mathieu.madcuisine.ui
 
+import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.layout.size
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
+import com.mathieu.madcuisine.ai.HouseholdAi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -56,6 +64,8 @@ fun RecipesScreen(vm: AppViewModel, onBack: () -> Unit) {
     var mineOnly by remember { mutableStateOf(false) }
     var shown by remember { mutableStateOf<Recipe?>(null) }
     var editing by remember { mutableStateOf<Recipe?>(null) }
+    var aiOpen by remember { mutableStateOf(false) }
+    var aiBase by remember { mutableStateOf<Recipe?>(null) }
     val book = vm.book(s)
     val list = RecipeCatalog.search(book.recipes, query)
         .filter { !quickOnly || it.activeMin <= s.settings.maxMinWeekday }
@@ -66,6 +76,9 @@ fun RecipesScreen(vm: AppViewModel, onBack: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Retour") }
                 ScreenHeader("Recettes", eyebrow = "${list.size} sur ${book.recipes.size}", modifier = Modifier.weight(1f)) {
+                    IconButton(onClick = { aiBase = null; aiOpen = true }) {
+                        Icon(Icons.Filled.Psychology, "Créer avec l'IA")
+                    }
                     IconButton(onClick = { editing = Recipe("r_" + UUID.randomUUID().toString().take(8), "", 15, 20, emptyList(), custom = true) }) {
                         Icon(Icons.Filled.Add, "Nouvelle recette")
                     }
@@ -107,7 +120,22 @@ fun RecipesScreen(vm: AppViewModel, onBack: () -> Unit) {
     }
 
     shown?.let { r ->
-        RecipeDetail(vm, r, onEdit = { editing = r.copy(custom = true); shown = null }, onDismiss = { shown = null })
+        RecipeDetail(
+            vm,
+            r,
+            onEdit = { editing = r.copy(custom = true); shown = null },
+            onAiAdapt = { aiBase = r; aiOpen = true; shown = null },
+            onDismiss = { shown = null },
+        )
+    }
+    if (aiOpen) {
+        AiRecipeDialog(
+            vm = vm,
+            base = aiBase,
+            onSaved = { r -> aiOpen = false; shown = r },
+            onEdit = { r -> aiOpen = false; editing = r },
+            onDismiss = { aiOpen = false },
+        )
     }
     editing?.let { r ->
         RecipeEditor(vm, r, onDismiss = { editing = null })
@@ -116,7 +144,7 @@ fun RecipesScreen(vm: AppViewModel, onBack: () -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun RecipeDetail(vm: AppViewModel, r: Recipe, onEdit: () -> Unit, onDismiss: () -> Unit) {
+private fun RecipeDetail(vm: AppViewModel, r: Recipe, onEdit: () -> Unit, onAiAdapt: () -> Unit, onDismiss: () -> Unit) {
     val s by vm.state.collectAsStateWithLifecycle()
     var confirmDelete by remember { mutableStateOf(false) }
     val ctx = vm.context(s)
@@ -193,6 +221,7 @@ private fun RecipeDetail(vm: AppViewModel, r: Recipe, onEdit: () -> Unit, onDism
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(onClick = onEdit) { Text(if (r.custom) "Modifier" else "Adapter (copie perso)") }
+                    TextButton(onClick = onAiAdapt) { Text("Adapter avec l'IA") }
                     if (r.custom) TextButton(onClick = { confirmDelete = true }) { Text("Supprimer", color = Night.Bad) }
                 }
             }
@@ -326,4 +355,99 @@ private fun IntField(label: String, value: String, modifier: Modifier, onChange:
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         modifier = modifier,
     )
+}
+
+/** Recette créée ou adaptée par l'IA : demande, aperçu vérifié, puis enregistrement (ou retouche dans l'éditeur). */
+@Composable
+private fun AiRecipeDialog(vm: AppViewModel, base: Recipe?, onSaved: (Recipe) -> Unit, onEdit: (Recipe) -> Unit, onDismiss: () -> Unit) {
+    var request by remember { mutableStateOf("") }
+    var loading by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<HouseholdAi.RecipeResult?>(null) }
+    val scope = rememberCoroutineScope()
+    val hasKey = vm.hasAi
+    AlertDialog(
+        onDismissRequest = { if (!loading) onDismiss() },
+        title = { Text(if (base == null) "Créer une recette avec l'IA" else "Adapter « ${base.name} »") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (!hasKey) {
+                    Text("Ajoute d'abord ta clé d'API dans Foyer › IA.", color = Night.AccentText)
+                } else {
+                    OutlinedTextField(
+                        request,
+                        { request = it },
+                        label = { Text(if (base == null) "Ce que tu veux" else "Ce qu'il faut changer") },
+                        placeholder = {
+                            Text(
+                                if (base == null) "Avec ce qu'il y a dans le frigo : 2 courgettes, du jambon, des œufs…"
+                                else "Version végétarienne, plus rapide, sans four…",
+                            )
+                        },
+                        minLines = 2,
+                        enabled = !loading,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (loading) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                            Text("L'IA cuisine…", style = MaterialTheme.typography.bodySmall, color = Night.Soft)
+                        }
+                    }
+                    result?.let { res ->
+                        res.recipe?.let { r -> AiRecipePreview(r) }
+                        res.warnings.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall, color = Night.AccentText) }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            val r = result?.recipe
+            Row {
+                if (hasKey && !loading) {
+                    TextButton(onClick = {
+                        scope.launch {
+                            loading = true
+                            result = null
+                            result = vm.aiRecipe(request, base)
+                            loading = false
+                        }
+                    }) { Text(if (result == null) "Proposer" else "Autre proposition") }
+                }
+                if (r != null && !loading) {
+                    TextButton(onClick = { onEdit(r) }) { Text("Retoucher") }
+                    TextButton(onClick = { vm.saveRecipe(r); onSaved(r) }) { Text("Enregistrer") }
+                }
+            }
+        },
+        dismissButton = { if (!loading) TextButton(onClick = onDismiss) { Text("Fermer") } },
+    )
+}
+
+@Composable
+private fun AiRecipePreview(r: Recipe) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(r.name, style = MaterialTheme.typography.titleMedium)
+        Text(
+            listOfNotNull(
+                "${r.activeMin} min actives",
+                "${r.totalMin} min au total",
+                if (r.keepsDays > 0) "se garde ${r.keepsDays} j" else null,
+                r.needs.takeIf { it.isNotEmpty() }?.let { needsText(r) },
+            ).joinToString(" · "),
+            style = MaterialTheme.typography.bodySmall,
+            color = Night.Muted,
+        )
+        Text("Pour une portion adulte :", style = MaterialTheme.typography.bodySmall, color = Night.Muted)
+        r.ingredients.forEach { i ->
+            val extra = listOfNotNull(
+                if (i.optional) "facultatif" else null,
+                i.substitute?.let { "ou ${Fmt.foodName(it).lowercase()}" },
+            ).joinToString(", ")
+            Text(
+                "• ${Fmt.foodName(i.foodId)} — ${i.grams.roundToInt()} g" + if (extra.isNotEmpty()) " ($extra)" else "",
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        r.steps.forEachIndexed { n, step -> Text("${n + 1}. $step", style = MaterialTheme.typography.bodySmall, color = Night.Soft) }
+    }
 }

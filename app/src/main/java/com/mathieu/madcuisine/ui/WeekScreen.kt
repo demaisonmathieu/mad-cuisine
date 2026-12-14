@@ -18,6 +18,8 @@ import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Kitchen
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,6 +52,9 @@ fun WeekScreen(vm: AppViewModel, openRecipes: () -> Unit, openCook: () -> Unit, 
     val week = vm.week(s, monday)
     var sheetSlot by remember { mutableStateOf<Int?>(null) }
     var confirmRegen by remember { mutableStateOf(false) }
+    var askAi by remember { mutableStateOf(false) }
+    val aiBusy by vm.aiBusy.collectAsStateWithLifecycle()
+    val aiReport by vm.aiReport.collectAsStateWithLifecycle()
 
     LazyColumn(
         contentPadding = PaddingValues(16.dp),
@@ -90,11 +95,43 @@ fun WeekScreen(vm: AppViewModel, openRecipes: () -> Unit, openCook: () -> Unit, 
                     }
                 }
             }
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedButton(enabled = aiBusy == null, onClick = { askAi = true }) {
+                        Icon(Icons.Filled.Psychology, null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Semaine par l'IA")
+                    }
+                    aiBusy?.let {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                            Text(it, style = MaterialTheme.typography.bodySmall, color = Night.Soft)
+                        }
+                    }
+                    aiReport?.let { report ->
+                        NightCard {
+                            Row(verticalAlignment = Alignment.Top) {
+                                Text(report, style = MaterialTheme.typography.bodySmall, color = Night.Soft, modifier = Modifier.weight(1f))
+                                TextButton(onClick = { vm.aiReport.value = null }) { Text("OK") }
+                            }
+                        }
+                    }
+                }
+            }
             if (week.meals.isNotEmpty()) item { WeekSummary(s, week, openCook) }
             items(7) { day -> DayCard(vm, s, week, day) { sheetSlot = it } }
         }
     }
 
+    if (askAi) {
+        AiWeekDialog(
+            hasKey = vm.hasAi,
+            replacing = week.meals.any { !it.locked },
+            onGenerate = { wish -> askAi = false; vm.generateWeekAi(wish) },
+            openHousehold = { askAi = false; openHousehold() },
+            onDismiss = { askAi = false },
+        )
+    }
     sheetSlot?.let { slot -> MealSheet(vm, slot, onDismiss = { sheetSlot = null }) }
     if (confirmRegen) {
         androidx.compose.material3.AlertDialog(
@@ -211,4 +248,40 @@ private fun MealRow(vm: AppViewModel, s: HouseholdState, m: PlannedMeal?, meal: 
             }
         }
     }
+}
+
+@Composable
+private fun AiWeekDialog(hasKey: Boolean, replacing: Boolean, onGenerate: (String) -> Unit, openHousehold: () -> Unit, onDismiss: () -> Unit) {
+    var wish by remember { mutableStateOf("") }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Semaine par l'IA") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (!hasKey) {
+                    Text("Ajoute d'abord ta clé d'API dans Foyer › IA.", color = Night.AccentText)
+                } else {
+                    Text(
+                        "L'IA choisit les recettes de la semaine (et en invente quelques-unes si besoin) selon les goûts et la demande ; " +
+                            "l'appli vérifie ensuite allergies, équipement et temps, et calcule restes, batch, portions et courses.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Night.Soft,
+                    )
+                    androidx.compose.material3.OutlinedTextField(
+                        wish,
+                        { wish = it },
+                        label = { Text("Envie pour cette semaine (facultatif)") },
+                        placeholder = { Text("Plus de poisson, cuisine du monde, rien de lourd…") },
+                        minLines = 2,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    if (replacing) Text("Les repas non verrouillés seront remplacés.", style = MaterialTheme.typography.bodySmall, color = Night.Muted)
+                }
+            }
+        },
+        confirmButton = {
+            if (hasKey) TextButton(onClick = { onGenerate(wish) }) { Text("Générer") } else TextButton(onClick = openHousehold) { Text("Aller dans Foyer") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } },
+    )
 }

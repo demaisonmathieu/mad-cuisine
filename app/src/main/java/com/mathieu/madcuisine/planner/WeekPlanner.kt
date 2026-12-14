@@ -144,8 +144,9 @@ object WeekPlanner {
 
     /**
      * Planifie la semaine. Les repas verrouillés (et leurs restes) sont gardés ; le reste est recalculé.
+     * [picks] (case → recette, choix de l'IA) est suivi quand la recette convient aux convives et à l'équipement.
      */
-    fun plan(ctx: PlanContext, week: WeekPlan): WeekPlan {
+    fun plan(ctx: PlanContext, week: WeekPlan, picks: Map<Int, String> = emptyMap()): WeekPlan {
         val rnd = Random(ctx.seed)
         val chosen = chooseBases(ctx, rnd)
         val meals = mutableListOf<PlannedMeal>()
@@ -164,7 +165,7 @@ object WeekPlanner {
             val next = slot + 1
             val wantLeftover = meal == Meal.DINNER && day < 6 && ctx.settings.cookDouble && meals.none { it.slot == next }
             val leftoverM = if (wantLeftover) attendees(ctx.members, week, next).mapNotNull { ctx.membersById[it] } else emptyList()
-            val c = best(ctx, day, attM, leftoverM, chosen, meals, rnd)
+            val c = picked(ctx, picks[slot], day, attM, chosen) ?: best(ctx, day, attM, leftoverM, chosen, meals, rnd)
             if (c == null) {
                 meals += PlannedMeal(day, meal, null, att)
                 continue
@@ -177,6 +178,14 @@ object WeekPlanner {
         }
         val sorted = meals.sortedBy { it.slot }
         return week.copy(meals = sorted, batch = batchSession(ctx, sorted, chosen), batchDone = emptyList())
+    }
+
+    /** Recette imposée pour une case, si elle convient à tous les convives et que le foyer a l'équipement. */
+    private fun picked(ctx: PlanContext, recipeId: String?, day: Int, att: List<Member>, chosen: Set<String>): Candidate? {
+        val r = recipeId?.let { ctx.recipesById[it] } ?: return null
+        if (!ctx.settings.canMake(r.needs) || !Compatibility.fitAll(r, att).first) return null
+        val (time, used) = cookTime(r, day, ctx, chosen)
+        return Candidate(r, 0.0, time, used, time > maxMin(ctx.settings, day))
     }
 
     /** Alternatives pour une case (hors recette actuelle), sans hasard : les mieux notées d'abord. */
