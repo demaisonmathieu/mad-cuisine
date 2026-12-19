@@ -98,6 +98,18 @@ data class NutritionTargets(
 @Serializable
 data class MealDay(val epochDay: Long, val entries: List<FoodEntry> = emptyList())
 
+/** Tout ce que le journal alimentaire sauvegarde (fichier `meal_plan.json`). */
+@Serializable
+data class MealPlanState(
+    val targets: NutritionTargets = NutritionTargets(),
+    /** Vrai une fois que l'utilisateur a modifié le calculateur : on ne recopie plus la fiche du foyer. */
+    val targetsEdited: Boolean = false,
+    val customFoods: List<Food> = emptyList(),
+    val days: List<MealDay> = emptyList(),
+    /** Compensations d'écarts et sorties prévues (voir [MealBalance]). */
+    val smoothings: List<Smoothing> = emptyList(),
+)
+
 object MealPlan {
 
     /** Métabolisme de base, Mifflin-St Jeor (« non précisé » : moyenne homme/femme). */

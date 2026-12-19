@@ -41,5 +41,8 @@ object Fmt {
         }
     }
 
+    /** Nombre à une décimale, virgule française. */
+    fun dec(v: Double): String = "%.1f".format(Locale.FRANCE, v)
+
     fun foodName(foodId: String): String = Ingredients.foods[foodId]?.name ?: foodId
 }

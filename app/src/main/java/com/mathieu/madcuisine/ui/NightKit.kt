@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -110,4 +111,25 @@ fun ConfirmDeleteDialog(title: String, text: String, onConfirm: () -> Unit, onDi
         },
         dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Annuler") } },
     )
+}
+
+/** Chiffres à chasse fixe : les valeurs ne « sautent » pas quand elles changent. */
+val NumberStyle = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum")
+
+/** Grille de chiffres clés, 3 par ligne. */
+@Composable
+fun SummaryGrid(items: List<Pair<String, String>>) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        items.chunked(3).forEach { row ->
+            Row {
+                row.forEach { (label, value) ->
+                    Column(Modifier.weight(1f)) {
+                        Text(label, style = MaterialTheme.typography.labelMedium, color = Night.Muted)
+                        Text(value, fontFamily = Display, fontSize = 22.sp, fontWeight = FontWeight.Bold, style = NumberStyle, maxLines = 1)
+                    }
+                }
+                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
 }

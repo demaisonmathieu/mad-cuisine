@@ -24,11 +24,18 @@ App Android perso (Kotlin + Jetpack Compose) de Mathieu : planification des repa
 - kotlinx : `String.serializer()`, pas d'API expérimentales.
 
 ## Tests unitaires (app/src/test)
-PlannerTest (catalogue, compatibilité, assiettes, besoins enfants, semaine, absences, batch, ordonnancement, remplacement, courses, recettes perso), FoodEstimatorTest, JsonRepairTest, AnthropicClientTest. Les tests lisent `src/main/assets/recipes.json`.
+PlannerTest (catalogue, compatibilité, assiettes, besoins enfants, semaine, absences, batch, ordonnancement, remplacement, courses, recettes perso), MealPlanTest (calculateur, écarts), FoodEstimatorTest, FoodPhotoTest, OpenFoodFactsTest, JsonRepairTest, AnthropicClientTest. Les tests lisent `src/main/assets/recipes.json`.
 
 ## À venir
 - Étape 3 : synchro du foyer avec Firebase Firestore (connexion anonyme, code d'invitation, règles `firestore.rules`) — nécessite `app/google-services.json`.
 - Étape 4 : IA (génération de la semaine, adaptation de recettes).
+
+## Journal alimentaire (onglet Journal, `ui/MealsScreen`) — repris de MAD Trainer
+- Comptage des calories et macros de la personne qui tient le journal (premier adulte du foyer avec poids et taille ; calculateur modifiable dans Objectifs, `targetsEdited`). Données dans `meal_plan.json` (`data/MealPlanStore`, 60 jours, aliments perso, saisies rapides), indépendantes de `household.json`.
+- Vues Jour (jauge, macros, anneau, saisie, repas, écarts, journées types) / Semaine (bilan, copie d'un jour, journée type) / Objectifs. Pas de liste de courses ici : l'onglet Courses du foyer s'en charge.
+- Saisie : choix dans le catalogue (`MealPlan`), saisie rapide (`FoodEstimator`, IA facultative), repas en photo (`FoodPhoto`, `AnthropicClient.completeWithImage`), repas dicté (`rememberDictation`, repli hors ligne `FoodPhoto.parseDictation`), code-barres (`play-services-code-scanner`, `OpenFoodFacts`, produit gardé sous `off_<code>`).
+- Écarts (`data/MealBalance`) : sans plan d'entraînement, tous les jours comptent comme « faciles » (`DayLoad.EASY`). L'hydratation de MAD Trainer n'a pas été reprise.
+- Clé d'API partagée avec le reste de l'appli (`AppViewModel.aiKey`, Foyer › IA).
 
 ## Équipement du foyer
 - `Appliance` (four, micro-ondes, air fryer, mixeur, autocuiseur, robot cuiseur, vapeur, cuiseur à riz, mijoteuse) dans `HouseholdSettings.appliances`, plus `burners` (feux) et `ovenDishes` (plats ensemble au four).

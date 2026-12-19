@@ -5,11 +5,15 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.mathieu.madcuisine.ai.AnthropicClient
 import com.mathieu.madcuisine.ai.HouseholdAi
+import com.mathieu.madcuisine.data.Food
+import com.mathieu.madcuisine.data.FoodEstimator
+import com.mathieu.madcuisine.data.FoodPhoto
 import com.mathieu.madcuisine.data.HouseholdSettings
 import com.mathieu.madcuisine.data.HouseholdState
 import com.mathieu.madcuisine.data.HouseholdStore
 import com.mathieu.madcuisine.data.LocalPrefs
 import com.mathieu.madcuisine.data.MealPlan
+import com.mathieu.madcuisine.data.MealPlanStore
 import com.mathieu.madcuisine.data.Member
 import com.mathieu.madcuisine.data.Recipe
 import com.mathieu.madcuisine.data.RecipeBook
@@ -36,12 +40,55 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun saveAi(key: String, model: String) {
         prefs.apiKey = key
         prefs.model = model
+        aiKey.value = prefs.apiKey
     }
+
+    /** Clé d'API observable (le journal alimentaire adapte ses boutons selon sa présence). */
+    val aiKey = MutableStateFlow(prefs.apiKey)
+
+    fun setAiKey(key: String) = saveAi(key, prefs.model)
 
     /** Petit appel pour vérifier la clé et le modèle : null si tout va bien, sinon le message d'erreur. */
     suspend fun testAi(key: String, model: String): String? = runCatching {
         com.mathieu.madcuisine.ai.AnthropicClient.complete(key, model.trim().ifEmpty { LocalPrefs.DEFAULT_MODEL }, "Réponds juste OK.", maxTokens = 16)
     }.exceptionOrNull()?.let { it.message ?: it.javaClass.simpleName }
+
+    // --- Journal alimentaire ---
+
+    init {
+        MealPlanStore.init(app)
+    }
+
+    /**
+     * Calories et macros d'un aliment décrit en texte libre : l'IA si une clé est configurée (plats composés),
+     * sinon ou en cas d'échec, le catalogue d'aliments.
+     */
+    suspend fun estimateFood(text: String, foods: Collection<Food>): FoodEstimator.Estimate? {
+        if (hasAi) {
+            runCatching { AnthropicClient.complete(prefs.apiKey, prefs.model, FoodEstimator.prompt(text), maxTokens = 300) }
+                .getOrNull()?.let(FoodEstimator::parse)?.let { return it }
+        }
+        return FoodEstimator.local(text, foods)
+    }
+
+    /** Aliments d'un repas en photo (JPEG en base64) : erreur si pas de clé, échec de l'API ou réponse illisible. */
+    suspend fun analyzeFoodPhoto(jpegBase64: String, foods: Collection<Food>): Result<List<FoodPhoto.Item>> {
+        if (!hasAi) return Result.failure(IllegalStateException("Configure une clé API Anthropic dans Foyer › IA"))
+        return runCatching {
+            val reply = AnthropicClient.completeWithImage(prefs.apiKey, prefs.model, FoodPhoto.prompt(foods), jpegBase64)
+            FoodPhoto.parse(reply, foods) ?: error("Réponse de l'IA illisible, réessaie")
+        }
+    }
+
+    /** Repas ou journée dictés : l'IA si une clé est configurée, sinon (ou si elle échoue) lecture hors ligne d'après le catalogue. */
+    suspend fun analyzeMealText(text: String, foods: Collection<Food>): FoodPhoto.Dictation {
+        if (hasAi) {
+            runCatching { AnthropicClient.complete(prefs.apiKey, prefs.model, FoodPhoto.textPrompt(text, foods), maxTokens = 4000) }
+                .getOrNull()?.let { FoodPhoto.parse(it, foods) }
+                ?.let { return FoodPhoto.Dictation(it, emptyList()) }
+        }
+        return FoodPhoto.parseDictation(text, foods)
+    }
 
     // --- IA ---
 

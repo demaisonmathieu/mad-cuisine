@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Icon
@@ -36,6 +37,7 @@ import com.mathieu.madcuisine.ui.CookScreen
 import com.mathieu.madcuisine.ui.DriveScreen
 import com.mathieu.madcuisine.ui.HouseholdScreen
 import com.mathieu.madcuisine.ui.MadTheme
+import com.mathieu.madcuisine.ui.MealsScreen
 import com.mathieu.madcuisine.ui.Night
 import com.mathieu.madcuisine.ui.RecipesScreen
 import com.mathieu.madcuisine.ui.ShoppingScreen
@@ -58,6 +60,7 @@ private enum class Tab(val label: String, val icon: ImageVector) {
     WEEK("Semaine", Icons.Filled.CalendarMonth),
     COOK("Cuisine", Icons.Filled.Restaurant),
     SHOP("Courses", Icons.Filled.ShoppingCart),
+    JOURNAL("Journal", Icons.Filled.MenuBook),
     HOME("Foyer", Icons.Filled.Groups),
 }
 
@@ -103,6 +106,7 @@ private fun AppRoot(vm: AppViewModel) {
                 Tab.WEEK -> WeekScreen(vm, openRecipes = { recipes = true }, openCook = { tab = Tab.COOK }, openHousehold = { tab = Tab.HOME })
                 Tab.COOK -> CookScreen(vm)
                 Tab.SHOP -> ShoppingScreen(vm, openDrive = { drive = true })
+                Tab.JOURNAL -> MealsScreen(vm)
                 Tab.HOME -> HouseholdScreen(vm, openRecipes = { recipes = true })
             }
         }
