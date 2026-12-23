@@ -176,15 +176,6 @@ object MealPlanStore {
 
     fun clearDays(targets: List<Long>) = update { s -> s.copy(days = s.days.filter { it.epochDay !in targets }) }
 
-    /** Coche / décoche un aliment de la liste de courses de la semaine [weekStart] ; garde 8 semaines. */
-    fun toggleShopping(weekStart: Long, foodId: String) = update { s ->
-        val current = s.shoppingChecked[weekStart].orEmpty()
-        val next = if (foodId in current) current - foodId else current + foodId
-        s.copy(shoppingChecked = (s.shoppingChecked + (weekStart to next)).filterKeys { it > weekStart - 56 })
-    }
-
-    fun resetShopping(weekStart: Long) = update { s -> s.copy(shoppingChecked = s.shoppingChecked - weekStart) }
-
     fun addCustomFood(food: Food) = update { s -> s.copy(customFoods = s.customFoods.filter { it.id != food.id } + food) }
 
     /** Supprime un aliment perso et ses occurrences dans les repas. */
