@@ -1,6 +1,9 @@
 package com.mathieu.madcuisine.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
+import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,7 +13,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocalGroceryStore
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -30,6 +36,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mathieu.madcuisine.AppViewModel
+import com.mathieu.madcuisine.drive.Leclerc
 import com.mathieu.madcuisine.data.MealPlan
 import com.mathieu.madcuisine.planner.Shopping
 import java.time.LocalDate
@@ -47,24 +54,38 @@ fun ShoppingScreen(vm: AppViewModel, openDrive: () -> Unit) {
     val items = remember(s, monday, from) { Shopping.list(ctx, week, from) }
     val staples = remember(s, monday) { Shopping.staples(ctx, week) }
     val context = LocalContext.current
+    val storeBase = Leclerc.store(s.driveStore)?.base
+    fun listText() = MealPlan.shoppingText("Courses · ${Fmt.week(monday)}", items.filter { it.food.id !in week.checked })
+    fun share() = context.startActivity(
+        Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, listText()), "Envoyer la liste"),
+    )
+    fun copy() {
+        (context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as ClipboardManager)
+            .setPrimaryClip(ClipData.newPlainText("Courses", listText()))
+        Toast.makeText(context, "Liste copiée", Toast.LENGTH_SHORT).show()
+    }
+    /** Ouvre la recherche du drive dans le navigateur du téléphone, où l'utilisateur est déjà connecté. */
+    fun searchInBrowser(query: String) {
+        val base = storeBase ?: return
+        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Leclerc.searchUrl(base, query)))) }
+    }
 
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             ScreenHeader("Courses", eyebrow = Fmt.week(monday)) {
-                IconButton(
-                    enabled = items.isNotEmpty(),
-                    onClick = {
-                        val text = MealPlan.shoppingText("Courses · ${Fmt.week(monday)}", items.filter { it.food.id !in week.checked })
-                        context.startActivity(
-                            Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Envoyer la liste"),
-                        )
-                    },
-                ) { Icon(Icons.Filled.Share, "Partager") }
+                IconButton(enabled = items.isNotEmpty(), onClick = { copy() }) { Icon(Icons.Filled.ContentCopy, "Copier") }
+                IconButton(enabled = items.isNotEmpty(), onClick = { share() }) { Icon(Icons.Filled.Share, "Partager") }
             }
         }
         if (items.isEmpty()) {
             item { Text("La liste se remplit quand le menu de la semaine est prêt.", color = Night.Muted) }
         } else {
+            item {
+                Button(onClick = { share() }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Filled.Share, null)
+                    Text("  Envoyer la liste (Keep, Bring!, messages…)")
+                }
+            }
             item {
                 OutlinedButton(onClick = openDrive, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Filled.LocalGroceryStore, null)
@@ -101,10 +122,22 @@ fun ShoppingScreen(vm: AppViewModel, openDrive: () -> Unit) {
                                         color = Night.Muted,
                                     )
                                 }
+                                if (storeBase != null) {
+                                    IconButton(onClick = { searchInBrowser(Leclerc.defaultQuery(entry.shopName)) }) {
+                                        Icon(Icons.Filled.Search, "Chercher sur Leclerc Drive")
+                                    }
+                                }
                             }
                         }
                     }
                 }
+            }
+            if (storeBase == null) item {
+                Text(
+                    "Ouvre une fois le Leclerc Drive dans l'appli pour retenir ton magasin : une loupe apparaîtra alors sur chaque article pour le chercher dans ton navigateur.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Night.Muted,
+                )
             }
             if (staples.isNotEmpty()) item {
                 NightCard {
