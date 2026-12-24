@@ -117,4 +117,17 @@ class LeclercTest {
         assertEquals(250.0, Leclerc.content(25.0, "cl").first!!, 0.01)
         assertEquals("Tomates concassées", Leclerc.defaultQuery("Tomates concassées (conserve)"))
     }
+
+    @Test
+    fun promoPageKeepsCookableProducts() {
+        val html = """x.initOptions('ctl00_main_pnlElementProduitsPromos',{"objContenu":{"objFiltres":{"lstProduits":[
+            {"sLibelleLigne1":"Filet de poulet","sLibelleLigne2":"x4","nrPVUnitaireTTC":6.5,"fProduitEpuise":false,
+             "objBrii":{"sLibelle1":"Le 2&#232;me est &#224; -59% (le moins cher des 2), profitez-en !"}},
+            {"sLibelleLigne1":"Coffret prestige Lindt Lindor","sLibelleLigne2":"247g","nrPVUnitaireTTC":13.97},
+            {"sLibelleLigne1":"Croquettes au poulet pour chat","nrPVUnitaireTTC":3.0},
+            {"sLibelleLigne1":"Bonbons au caramel et lait","nrPVUnitaireTTC":2.0},
+            {"sLibelleLigne1":"Barres chocolatées au lait","nrPVUnitaireTTC":2.5},
+            {"sLibelleLigne1":"Carottes","fProduitEpuise":true}]}}});"""
+        assertEquals(listOf("Filet de poulet x4 · 6,50 € · Le 2ème est à -59%"), Leclerc.promoProducts(html))
+    }
 }

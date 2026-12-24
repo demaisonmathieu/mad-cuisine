@@ -216,6 +216,58 @@ object Leclerc {
     }
 
     /**
+     * Produits alimentaires de la page des promotions, « nom · prix · offre » : ils sont dans la liste
+     * `lstProduits` du widget `…_pnlElementProduitsPromos`, pas dans les widgets des recherches.
+     */
+    fun promoProducts(html: String): List<String> {
+        val at = html.indexOf("_pnlElementProduitsPromos'")
+        if (at < 0) return emptyList()
+        val key = "\"lstProduits\":"
+        val list = html.indexOf(key, at)
+        if (list < 0) return emptyList()
+        val block = blockAt(html, html.indexOf('[', list + key.length)) ?: return emptyList()
+        val array = runCatching { json.parseToJsonElement(block).jsonArray }.getOrNull() ?: return emptyList()
+        return array.mapNotNull { e ->
+            val o = e as? JsonObject ?: return@mapNotNull null
+            val label = listOfNotNull(o.str("sLibelleLigne1"), o.str("sLibelleLigne2"))
+                .joinToString(" ") { decodeHtml(it).trim() }.trim()
+            if (label.isEmpty() || o.str("fProduitEpuise") == "true" || !isCookable(label)) return@mapNotNull null
+            val price = o.num("nrPVUnitaireTTC")?.takeIf { it > 0 }?.let { "%.2f €".format(java.util.Locale.FRANCE, it) }
+            val offer = (o["objBrii"] as? JsonObject)?.str("sLibelle1")
+                ?.let { decodeHtml(it).substringBefore(", profitez").replace(" (le moins cher des 2)", "").trim() }
+            listOfNotNull(label, price, offer).joinToString(" · ")
+        }.distinct()
+    }
+
+    /** Mots des aliments qu'on cuisine, et ceux qui écartent un article (la page des promos mêle tous les rayons). */
+    private val cookWords = (
+        "poulet dinde boeuf veau porc agneau canard steak saucisse jambon lardon saumon cabillaud colin lieu thon sardine " +
+            "maquereau crevette poisson oeuf tofu riz pates spaghetti penne coquillette tagliatelle nouille gnocchi semoule " +
+            "quinoa lentille haricot pois mais pomme pain tortilla wrap pate creme lait yaourt fromage emmental comte " +
+            "mozzarella camembert feta parmesan chevre beurre carotte courgette poireau brocoli chou epinard champignon " +
+            "oignon tomate poivron aubergine courge butternut endive navet salade legume poelee poire banane clementine " +
+            "orange kiwi citron compote coulis huile"
+        ).split(' ').toSet()
+
+    private val skipWords = (
+        "chat chien chaton chiot litiere shampooing douche savon lessive corporel bebe couche chocolat chocolate " +
+            "chocolatee biscuit bonbon " +
+            "confiserie glace sorbet dessert gateau coffret biere vin soda sirop jus " +
+            "sucette guimauve caramel praline nougat truffe rocher bouchee chewing tartiner confiture cookie gaufre " +
+            "madeleine brioche viennoiserie croissant barre chips aperitif champagne whisky rhum vodka liqueur cidre " +
+            "cola boisson nectar"
+        ).split(' ').toSet()
+
+    fun isCookable(label: String): Boolean {
+        val words = java.text.Normalizer.normalize(label.lowercase().replace("œ", "oe"), java.text.Normalizer.Form.NFD)
+            .filter { Character.getType(it) != Character.NON_SPACING_MARK.toInt() }
+            .map { if (it.isLetter()) it else ' ' }.joinToString("")
+            .split(' ').filter { it.isNotEmpty() }
+        fun inSet(w: String, set: Set<String>) = w in set || w.removeSuffix("s") in set || w.removeSuffix("x") in set
+        return words.any { inSet(it, cookWords) } && words.none { inSet(it, skipWords) }
+    }
+
+    /**
      * Résumé d'une page de recherche dont aucun produit n'a été lu, à copier pour corriger la lecture. Seuls le
      * titre, les repères de la page et un extrait autour du premier produit sont gardés (ni compte, ni panier).
      */

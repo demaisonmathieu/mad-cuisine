@@ -156,7 +156,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun addPromos(labels: List<String>) = store.update { s ->
         val today = LocalDate.now().toEpochDay()
         val old = if (today - s.promosDay > 6) emptyList() else s.promos
-        s.copy(promos = (old + labels).distinct().takeLast(150), promosDay = today)
+        s.copy(promos = (old + labels).distinct().takeLast(250), promosDay = today)
     }
 
     fun clearPromos() = store.update { it.copy(promos = emptyList(), promosDay = 0) }

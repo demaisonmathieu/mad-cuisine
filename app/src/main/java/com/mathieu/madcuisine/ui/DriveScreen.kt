@@ -76,6 +76,8 @@ import com.mathieu.madcuisine.drive.DriveResponse
 import com.mathieu.madcuisine.drive.Leclerc
 import com.mathieu.madcuisine.planner.Shopping
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -248,17 +250,23 @@ fun DriveScreen(vm: AppViewModel, onBack: () -> Unit) {
             html.complete(runCatching { Json.parseToJsonElement(raw).jsonPrimitive.content }.getOrDefault(""))
         }
         var body = html.await()
-        var hits = Leclerc.searchResults(body)
-        if (hits.isEmpty() && onStorePage) {
-            body = bridge.fetch(address).body
-            hits = Leclerc.searchResults(body)
+        // La page des promotions pèse plusieurs mégaoctets : lecture hors du fil d'affichage
+        suspend fun read(page: String) = withContext(Dispatchers.Default) {
+            Leclerc.promoProducts(page).ifEmpty {
+                Leclerc.searchResults(page).map { h -> h.product.label + (h.product.price?.let { " · $it" } ?: "") }
+            }
         }
-        if (hits.isEmpty()) {
+        var found = read(body)
+        if (found.isEmpty() && onStorePage) {
+            body = bridge.fetch(address).body
+            found = read(body)
+        }
+        if (found.isEmpty()) {
             note(Leclerc.describeSearchPage(address, 200, body))
             pageInfo = "Aucun produit lu sur cette page : ouvre la liste des promos, ou copie le Diagnostic."
         } else {
-            vm.addPromos(hits.map { h -> h.product.label + (h.product.price?.let { " · $it" } ?: "") })
-            pageInfo = "${hits.size} produits relevés (${vm.state.value.promos.size} en tout). Utilise-les dans Recettes › Stock et promos."
+            vm.addPromos(found)
+            pageInfo = "${found.size} produits relevés (${vm.state.value.promos.size} en tout). Utilise-les dans Recettes › Stock et promos."
         }
     }
 
