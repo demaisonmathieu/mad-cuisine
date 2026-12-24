@@ -143,6 +143,14 @@ fun DriveScreen(vm: AppViewModel, onBack: () -> Unit) {
         WebView(context).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
+            // Version pour ordinateur du site : la version mobile (m-courses) charge ses produits autrement,
+            // l'appli ne sait pas les lire
+            settings.userAgentString = Leclerc.desktopUserAgent(settings.userAgentString)
+            settings.useWideViewPort = true
+            settings.loadWithOverviewMode = true
+            settings.setSupportZoom(true)
+            settings.builtInZoomControls = true
+            settings.displayZoomControls = false
             CookieManager.getInstance().setAcceptCookie(true)
             CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
             note("WebView ${WebView.getCurrentWebViewPackage()?.versionName ?: "?"} · Android ${Build.VERSION.RELEASE}")
@@ -217,7 +225,7 @@ fun DriveScreen(vm: AppViewModel, onBack: () -> Unit) {
                 }
             }
             bridge.attach(this)
-            loadUrl(s.driveStore ?: Leclerc.HOME)
+            loadUrl(s.driveStore?.let { it.removeSuffix("/") + ".aspx" } ?: Leclerc.HOME)
         }
     }
     DisposableEffect(Unit) {

@@ -90,6 +90,12 @@ object Leclerc {
         return out.toString()
     }
 
+    /** Identité « ordinateur » du navigateur, avec la version de Chrome de la WebView. */
+    fun desktopUserAgent(mobile: String): String {
+        val version = mobile.substringAfter("Chrome/", "").substringBefore('.').toIntOrNull() ?: 130
+        return "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$version.0.0.0 Safari/537.36"
+    }
+
     fun searchUrl(base: String, query: String): String = base + "recherche.aspx?TexteRecherche=" + URLEncoder.encode(query.trim(), "UTF-8")
 
     fun cartUrl(base: String): String = base + "panier.aspx?op=1"
