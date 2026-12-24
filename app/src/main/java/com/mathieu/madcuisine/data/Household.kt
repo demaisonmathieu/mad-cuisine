@@ -222,6 +222,11 @@ data class HouseholdState(
     /** Leclerc Drive : adresse du magasin (…/magasin-XXXXXX-XXXXXX-Ville/) et produit choisi pour chaque aliment. */
     val driveStore: String? = null,
     val driveProducts: Map<String, DriveProduct> = emptyMap(),
+    /** Ce qu'on a déjà à la maison (texte libre). */
+    val stock: String = "",
+    /** Produits en promotion relevés sur le drive, et jour du relevé (epochDay). */
+    val promos: List<String> = emptyList(),
+    val promosDay: Long = 0,
 )
 
 /** Produit Leclerc Drive associé à un aliment ; contenance en grammes (ou ml) ou en unités si connue. */

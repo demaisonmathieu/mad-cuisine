@@ -37,6 +37,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.material.icons.filled.Kitchen
+import androidx.compose.runtime.mutableStateListOf
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -66,6 +71,7 @@ fun RecipesScreen(vm: AppViewModel, onBack: () -> Unit) {
     var editing by remember { mutableStateOf<Recipe?>(null) }
     var aiOpen by remember { mutableStateOf(false) }
     var aiBase by remember { mutableStateOf<Recipe?>(null) }
+    var pantryOpen by remember { mutableStateOf(false) }
     val book = vm.book(s)
     val list = RecipeCatalog.search(book.recipes, query)
         .filter { !quickOnly || it.activeMin <= s.settings.maxMinWeekday }
@@ -76,6 +82,9 @@ fun RecipesScreen(vm: AppViewModel, onBack: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Retour") }
                 ScreenHeader("Recettes", eyebrow = "${list.size} sur ${book.recipes.size}", modifier = Modifier.weight(1f)) {
+                    IconButton(onClick = { pantryOpen = true }) {
+                        Icon(Icons.Filled.Kitchen, "Cuisiner avec mon stock et les promos")
+                    }
                     IconButton(onClick = { aiBase = null; aiOpen = true }) {
                         Icon(Icons.Filled.Psychology, "Créer avec l'IA")
                     }
@@ -137,6 +146,7 @@ fun RecipesScreen(vm: AppViewModel, onBack: () -> Unit) {
             onDismiss = { aiOpen = false },
         )
     }
+    if (pantryOpen) PantryDialog(vm, onDismiss = { pantryOpen = false })
     editing?.let { r ->
         RecipeEditor(vm, r, onDismiss = { editing = null })
     }
@@ -417,6 +427,78 @@ private fun AiRecipeDialog(vm: AppViewModel, base: Recipe?, onSaved: (Recipe) ->
                     TextButton(onClick = { onEdit(r) }) { Text("Retoucher") }
                     TextButton(onClick = { vm.saveRecipe(r); onSaved(r) }) { Text("Enregistrer") }
                 }
+            }
+        },
+        dismissButton = { if (!loading) TextButton(onClick = onDismiss) { Text("Fermer") } },
+    )
+}
+
+/** Recettes proposées par l'IA à partir du stock de la maison et des promos relevées sur le drive. */
+@Composable
+private fun PantryDialog(vm: AppViewModel, onDismiss: () -> Unit) {
+    val s by vm.state.collectAsStateWithLifecycle()
+    var stock by remember { mutableStateOf(s.stock) }
+    var useStock by remember { mutableStateOf(true) }
+    var usePromos by remember { mutableStateOf(s.promos.isNotEmpty()) }
+    var loading by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<HouseholdAi.RecipesResult?>(null) }
+    val saved = remember { mutableStateListOf<String>() }
+    val scope = rememberCoroutineScope()
+    val canAsk = (useStock && stock.isNotBlank()) || (usePromos && s.promos.isNotEmpty())
+    AlertDialog(
+        onDismissRequest = { if (!loading) onDismiss() },
+        title = { Text("Stock et promos") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (!vm.hasAi) {
+                    Text("Ajoute d'abord ta clé d'API dans Foyer › IA.", color = Night.AccentText)
+                } else {
+                    OutlinedTextField(
+                        stock,
+                        { stock = it; vm.setStock(it) },
+                        label = { Text("Ce que j'ai déjà") },
+                        placeholder = { Text("2 courgettes surgelées, des œufs, du riz, une boîte de thon…") },
+                        minLines = 3,
+                        enabled = !loading,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    SwitchRow("Utiliser mon stock", null, useStock) { useStock = it }
+                    SwitchRow(
+                        "Utiliser les promos",
+                        if (s.promos.isEmpty()) "Aucune relevée : Courses › Leclerc Drive › Site, page des promos"
+                        else "${s.promos.size} produits relevés le ${LocalDate.ofEpochDay(s.promosDay).format(DateTimeFormatter.ofPattern("d MMMM", Locale.FRANCE))}",
+                        usePromos,
+                    ) { usePromos = it }
+                    if (s.promos.isNotEmpty()) TextButton(onClick = { vm.clearPromos() }) { Text("Effacer les promos") }
+                    if (loading) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                            Text("L'IA cuisine…", style = MaterialTheme.typography.bodySmall, color = Night.Soft)
+                        }
+                    }
+                    result?.let { res ->
+                        res.recipes.forEach { r ->
+                            AiRecipePreview(r)
+                            TextButton(enabled = r.id !in saved, onClick = { vm.saveRecipe(r); saved += r.id }) {
+                                Text(if (r.id in saved) "Enregistrée" else "Enregistrer")
+                            }
+                        }
+                        res.warnings.take(5).forEach { Text("• $it", style = MaterialTheme.typography.bodySmall, color = Night.AccentText) }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            if (vm.hasAi && !loading) {
+                TextButton(enabled = canAsk, onClick = {
+                    scope.launch {
+                        loading = true
+                        result = null
+                        saved.clear()
+                        result = vm.aiPantryRecipes(useStock, usePromos)
+                        loading = false
+                    }
+                }) { Text("Proposer") }
             }
         },
         dismissButton = { if (!loading) TextButton(onClick = onDismiss) { Text("Fermer") } },

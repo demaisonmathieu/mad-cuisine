@@ -5,6 +5,7 @@ import com.mathieu.madcuisine.data.Appliance
 import com.mathieu.madcuisine.data.Component
 import com.mathieu.madcuisine.data.Diet
 import com.mathieu.madcuisine.data.HouseholdSettings
+import com.mathieu.madcuisine.data.Season
 import com.mathieu.madcuisine.data.Ingredient
 import com.mathieu.madcuisine.data.Member
 import com.mathieu.madcuisine.data.Recipe
@@ -312,12 +313,24 @@ class HouseholdAiTest {
     // --- Consignes ---
 
     @Test
+    fun pantryPromptAndAnswer() {
+        val prompt = HouseholdAi.pantryPrompt(ctx(), "des œufs et du riz", listOf("Filet de dinde · 4,50 €"), 12)
+        assertTrue(prompt.contains("des œufs et du riz"))
+        assertTrue(prompt.contains("Filet de dinde · 4,50 €"))
+        assertTrue(prompt.contains("décembre"))
+        val reply = """{"recipes": [{"name": "Riz aux œufs", "activeMin": 10, "totalMin": 15,
+            "ingredients": [{"food": "rice", "grams": 180}, {"food": "egg", "grams": 110}], "steps": ["Cuire."]}]}"""
+        val result = HouseholdAi.parseRecipes(reply, ctx())
+        assertTrue(result.recipes.single().name == "Riz aux œufs")
+    }
+
+    @Test
     fun weekPromptContainsMembersCatalogAndWish() {
         // Semaine de juillet : aucune recette écartée par la saison
         val summer = java.time.LocalDate.of(2026, 7, 6).toEpochDay()
         val prompt = HouseholdAi.weekPrompt(ctx(), WeekPlan(summer), "plus de poisson cette semaine")
         listOf("Mathieu", "Julie", "Léo").forEach { assertTrue(it, prompt.contains(it)) }
-        book.recipes.filter { HouseholdSettings().canMake(it.needs) }.forEach { assertTrue(it.id, prompt.contains(it.id)) }
+        book.recipes.filter { HouseholdSettings().canMake(it.needs) && Season.suits(it, 7) }.forEach { assertTrue(it.id, prompt.contains(it.id)) }
         assertTrue(prompt.contains("zucchini : Courgettes (cuites)"))
         assertTrue(prompt.contains("plus de poisson cette semaine"))
         assertTrue(prompt.contains("lundi midi"))

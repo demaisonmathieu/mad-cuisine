@@ -75,6 +75,7 @@ import com.mathieu.madcuisine.drive.DriveHit
 import com.mathieu.madcuisine.drive.DriveResponse
 import com.mathieu.madcuisine.drive.Leclerc
 import com.mathieu.madcuisine.planner.Shopping
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -239,6 +240,28 @@ fun DriveScreen(vm: AppViewModel, onBack: () -> Unit) {
     LaunchedEffect(detected?.base) {
         detected?.let { if (it.base != vm.state.value.driveStore) vm.saveDriveStore(it.base) }
     }
+    /** Relève les produits de la page affichée (à utiliser sur la page des promotions du drive). */
+    fun readPromos() = scope.launch {
+        val address = url ?: return@launch
+        val html = CompletableDeferred<String>()
+        webView.evaluateJavascript("document.documentElement.outerHTML") { raw ->
+            html.complete(runCatching { Json.parseToJsonElement(raw).jsonPrimitive.content }.getOrDefault(""))
+        }
+        var body = html.await()
+        var hits = Leclerc.searchResults(body)
+        if (hits.isEmpty() && onStorePage) {
+            body = bridge.fetch(address).body
+            hits = Leclerc.searchResults(body)
+        }
+        if (hits.isEmpty()) {
+            note(Leclerc.describeSearchPage(address, 200, body))
+            pageInfo = "Aucun produit lu sur cette page : ouvre la liste des promos, ou copie le Diagnostic."
+        } else {
+            vm.addPromos(hits.map { h -> h.product.label + (h.product.price?.let { " · $it" } ?: "") })
+            pageInfo = "${hits.size} produits relevés (${vm.state.value.promos.size} en tout). Utilise-les dans Recettes › Stock et promos."
+        }
+    }
+
     BackHandler {
         when {
             showSite && webView.canGoBack() -> webView.goBack()
@@ -329,6 +352,9 @@ fun DriveScreen(vm: AppViewModel, onBack: () -> Unit) {
                 TextButton(onClick = { showLog = !showLog }) { Text(if (showLog) "Masquer" else "Diagnostic") }
             }
             if (loadingPct < 100) LinearProgressIndicator(progress = { loadingPct / 100f }, modifier = Modifier.fillMaxWidth())
+            TextButton(enabled = loadingPct >= 100, onClick = { readPromos() }, modifier = Modifier.padding(horizontal = 8.dp)) {
+                Text("Relever les promos de cette page")
+            }
             pageInfo?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = Night.AccentText, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
             }

@@ -23,9 +23,12 @@ object Season {
         "cauliflower" to setOf(9, 10, 11, 12, 1, 2, 3, 4),
         "leek" to setOf(9, 10, 11, 12, 1, 2, 3, 4),
         "butternut" to setOf(9, 10, 11, 12, 1, 2),
+        "endive" to setOf(10, 11, 12, 1, 2, 3, 4),
+        "cabbage" to setOf(10, 11, 12, 1, 2, 3),
+        "turnip" to setOf(10, 11, 12, 1, 2, 3, 4, 5),
     )
 
-    private val freshOnly = setOf("tomato", "cucumber")
+    private val freshOnly = setOf("tomato", "cucumber", "endive", "cabbage", "turnip")
 
     /** Nom à acheter hors saison. */
     private val preserved: Map<String, String> = mapOf(

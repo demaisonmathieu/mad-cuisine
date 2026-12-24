@@ -3085,6 +3085,442 @@
    "bases": {
     "b_rice": 3
    }
+  },
+  {
+   "id": "potee_saucisses",
+   "name": "Potée au chou et saucisses",
+   "activeMin": 15,
+   "totalMin": 50,
+   "ingredients": [
+    {
+     "foodId": "sausage",
+     "grams": 100.0,
+     "component": "PROTEIN",
+     "substitute": "chickpeas"
+    },
+    {
+     "foodId": "cabbage",
+     "grams": 200.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "carrot",
+     "grams": 80.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "potato",
+     "grams": 200.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "onion",
+     "grams": 30.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "stock",
+     "grams": 5.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Couper le chou, les carottes, les pommes de terre et l'oignon.",
+    "Couvrir d'eau avec le bouillon cube, cuire 25 min.",
+    "Ajouter les saucisses dorées, mijoter 15 min."
+   ],
+   "keepsDays": 3,
+   "freezes": true,
+   "tags": [
+    "hiver"
+   ]
+  },
+  {
+   "id": "endives_jambon",
+   "name": "Endives au jambon gratinées",
+   "activeMin": 20,
+   "totalMin": 55,
+   "ingredients": [
+    {
+     "foodId": "endive",
+     "grams": 250.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "ham",
+     "grams": 80.0,
+     "component": "PROTEIN",
+     "substitute": "egg"
+    },
+    {
+     "foodId": "milk",
+     "grams": 150.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "flour",
+     "grams": 12.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "butter",
+     "grams": 10.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "grated_cheese",
+     "grams": 30.0,
+     "component": "TOPPING"
+    },
+    {
+     "foodId": "potato",
+     "grams": 150.0,
+     "component": "STARCH"
+    }
+   ],
+   "steps": [
+    "Cuire les endives 20 min à la vapeur, bien les égoutter.",
+    "Béchamel : beurre, farine, lait, 5 min en fouettant.",
+    "Rouler les endives dans le jambon, napper, fromage, four 200 °C 20 min."
+   ],
+   "keepsDays": 2,
+   "freezes": false,
+   "tags": [
+    "hiver",
+    "four"
+   ],
+   "needs": [
+    [
+     "OVEN"
+    ]
+   ]
+  },
+  {
+   "id": "soupe_poireaux_pdt",
+   "name": "Soupe poireaux-pommes de terre et tartines",
+   "activeMin": 10,
+   "totalMin": 35,
+   "ingredients": [
+    {
+     "foodId": "leek",
+     "grams": 150.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "potato",
+     "grams": 200.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "cream",
+     "grams": 30.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "stock",
+     "grams": 5.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "bread",
+     "grams": 70.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "comte",
+     "grams": 20.0,
+     "component": "PROTEIN"
+    }
+   ],
+   "steps": [
+    "Émincer les poireaux, couper les pommes de terre.",
+    "Cuire 25 min dans l'eau avec le bouillon cube.",
+    "Mixer avec la crème ; servir avec les tartines au comté."
+   ],
+   "keepsDays": 4,
+   "freezes": true,
+   "tags": [
+    "hiver",
+    "végétarien"
+   ],
+   "needs": [
+    [
+     "BLENDER",
+     "FOOD_PROCESSOR"
+    ]
+   ]
+  },
+  {
+   "id": "blanquette_dinde",
+   "name": "Blanquette de dinde express et riz",
+   "activeMin": 20,
+   "totalMin": 45,
+   "ingredients": [
+    {
+     "foodId": "turkey",
+     "grams": 130.0,
+     "component": "PROTEIN",
+     "substitute": "tofu"
+    },
+    {
+     "foodId": "carrot",
+     "grams": 80.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "leek",
+     "grams": 60.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "mushrooms",
+     "grams": 60.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "cream",
+     "grams": 50.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "stock",
+     "grams": 5.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "rice",
+     "grams": 180.0,
+     "component": "STARCH"
+    }
+   ],
+   "steps": [
+    "Couper la dinde et les légumes.",
+    "Couvrir d'eau avec le bouillon cube, mijoter 25 min.",
+    "Ajouter les champignons et la crème, 5 min ; servir avec le riz."
+   ],
+   "keepsDays": 3,
+   "freezes": true,
+   "tags": [
+    "hiver",
+    "enfants"
+   ],
+   "bases": {
+    "b_rice": 3
+   }
+  },
+  {
+   "id": "salade_endives_noix",
+   "name": "Salade d'endives, pomme, noix et comté",
+   "activeMin": 15,
+   "totalMin": 15,
+   "ingredients": [
+    {
+     "foodId": "endive",
+     "grams": 150.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "apple",
+     "grams": 80.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "walnuts",
+     "grams": 20.0,
+     "component": "TOPPING",
+     "optional": true
+    },
+    {
+     "foodId": "comte",
+     "grams": 30.0,
+     "component": "PROTEIN"
+    },
+    {
+     "foodId": "ham",
+     "grams": 60.0,
+     "component": "PROTEIN",
+     "optional": true
+    },
+    {
+     "foodId": "vinaigrette",
+     "grams": 15.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "bread",
+     "grams": 60.0,
+     "component": "STARCH"
+    }
+   ],
+   "steps": [
+    "Émincer les endives, couper la pomme et le comté en dés.",
+    "Ajouter les noix et le jambon.",
+    "Assaisonner et servir avec le pain."
+   ],
+   "keepsDays": 1,
+   "freezes": false,
+   "tags": [
+    "hiver",
+    "rapide",
+    "sans cuisson"
+   ]
+  },
+  {
+   "id": "tartiflette",
+   "name": "Tartiflette au camembert",
+   "activeMin": 20,
+   "totalMin": 55,
+   "ingredients": [
+    {
+     "foodId": "potato",
+     "grams": 300.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "bacon",
+     "grams": 50.0,
+     "component": "PROTEIN",
+     "substitute": "mushrooms"
+    },
+    {
+     "foodId": "onion",
+     "grams": 50.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "camembert",
+     "grams": 60.0,
+     "component": "TOPPING"
+    },
+    {
+     "foodId": "cream",
+     "grams": 30.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "salad",
+     "grams": 60.0,
+     "component": "VEGETABLE"
+    }
+   ],
+   "steps": [
+    "Cuire les pommes de terre 15 min, les couper en rondelles.",
+    "Revenir oignon et lardons.",
+    "Alterner dans un plat, crème, camembert, four 200 °C 20 min ; servir avec la salade."
+   ],
+   "keepsDays": 3,
+   "freezes": true,
+   "tags": [
+    "hiver",
+    "four",
+    "enfants"
+   ],
+   "bases": {
+    "b_potato": 8
+   },
+   "needs": [
+    [
+     "OVEN"
+    ]
+   ]
+  },
+  {
+   "id": "risotto_butternut",
+   "name": "Risotto à la courge butternut",
+   "activeMin": 25,
+   "totalMin": 35,
+   "ingredients": [
+    {
+     "foodId": "rice",
+     "grams": 220.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "butternut",
+     "grams": 150.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "onion",
+     "grams": 30.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "parmesan",
+     "grams": 15.0,
+     "component": "TOPPING"
+    },
+    {
+     "foodId": "stock",
+     "grams": 5.0,
+     "component": "SAUCE"
+    },
+    {
+     "foodId": "butter",
+     "grams": 8.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Revenir l'oignon et la courge en petits dés.",
+    "Ajouter le riz puis le bouillon louche par louche, 18 min.",
+    "Ajouter parmesan et beurre."
+   ],
+   "keepsDays": 1,
+   "freezes": false,
+   "tags": [
+    "hiver",
+    "végétarien"
+   ]
+  },
+  {
+   "id": "navarin_dinde",
+   "name": "Navarin de dinde aux navets",
+   "activeMin": 20,
+   "totalMin": 50,
+   "ingredients": [
+    {
+     "foodId": "turkey",
+     "grams": 130.0,
+     "component": "PROTEIN",
+     "substitute": "chickpeas"
+    },
+    {
+     "foodId": "turnip",
+     "grams": 100.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "carrot",
+     "grams": 100.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "potato",
+     "grams": 180.0,
+     "component": "STARCH"
+    },
+    {
+     "foodId": "onion",
+     "grams": 30.0,
+     "component": "VEGETABLE"
+    },
+    {
+     "foodId": "tomato_sauce",
+     "grams": 40.0,
+     "component": "SAUCE"
+    }
+   ],
+   "steps": [
+    "Dorer la dinde en morceaux avec l'oignon.",
+    "Ajouter les légumes en morceaux, le coulis et un verre d'eau.",
+    "Mijoter 30 min à couvert."
+   ],
+   "keepsDays": 3,
+   "freezes": true,
+   "tags": [
+    "hiver"
+   ]
   }
  ],
  "bases": [

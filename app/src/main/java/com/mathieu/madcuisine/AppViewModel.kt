@@ -148,6 +148,33 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         HouseholdAi.RecipeResult(null, listOf("Échec de l'IA : ${e.message ?: e.javaClass.simpleName}"))
     }
 
+    // --- Stock et promos ---
+
+    fun setStock(text: String) = store.update { it.copy(stock = text) }
+
+    /** Ajoute les produits relevés sur le drive ; un relevé de plus d'une semaine est d'abord effacé. */
+    fun addPromos(labels: List<String>) = store.update { s ->
+        val today = LocalDate.now().toEpochDay()
+        val old = if (today - s.promosDay > 6) emptyList() else s.promos
+        s.copy(promos = (old + labels).distinct().takeLast(150), promosDay = today)
+    }
+
+    fun clearPromos() = store.update { it.copy(promos = emptyList(), promosDay = 0) }
+
+    suspend fun aiPantryRecipes(useStock: Boolean, usePromos: Boolean): HouseholdAi.RecipesResult = try {
+        val ctx = context()
+        val s = state.value
+        val prompt = HouseholdAi.pantryPrompt(
+            ctx,
+            if (useStock) s.stock else "",
+            if (usePromos) s.promos else emptyList(),
+            LocalDate.now().monthValue,
+        )
+        HouseholdAi.parseRecipes(AnthropicClient.complete(prefs.apiKey, prefs.model, prompt, maxTokens = 8000), ctx)
+    } catch (e: Exception) {
+        HouseholdAi.RecipesResult(emptyList(), listOf("Échec de l'IA : ${e.message ?: e.javaClass.simpleName}"))
+    }
+
     /** Recettes intégrées (assets). */
     val builtIn: RecipeBook = RecipeCatalog.parse(app.assets.open("recipes.json").bufferedReader().use { it.readText() })
 

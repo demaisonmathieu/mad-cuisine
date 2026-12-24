@@ -40,6 +40,10 @@ SeasonTest, PlannerTest (catalogue, compatibilité, assiettes, besoins enfants, 
 ## Saisons (`data/Season`)
 - Mois de la semaine = celui de son jeudi. Tomate et concombre frais hors saison : recette écartée du planning (gardée en dernier recours si rien d'autre ne convient). Les autres légumes restent permis toute l'année et deviennent « surgelés » ou « en conserve » dans les courses hors saison (id `<aliment>@conserve`, produit drive à part). Bonus de score pour les produits de saison ; mois indiqué à l'IA.
 
+## Stock et promos
+- Recettes › « Stock et promos » : texte libre du stock (`HouseholdState.stock`) et produits relevés sur le drive (`promos`, `promosDay`, effacés au relevé suivant après 6 jours) → `HouseholdAi.pantryPrompt` / `parseRecipes`, 3 recettes à enregistrer une à une.
+- Relevé : bouton « Relever les promos de cette page » dans l'onglet Site du Drive ; l'utilisateur affiche lui-même la page des promos (l'adresse de cette page n'est pas connue de l'appli).
+
 ## Équipement du foyer
 - `Appliance` (four, micro-ondes, air fryer, mixeur, autocuiseur, robot cuiseur, vapeur, cuiseur à riz, mijoteuse) dans `HouseholdSettings.appliances`, plus `burners` (feux) et `ovenDishes` (plats ensemble au four).
 - `Recipe.needs` / `BatchBase.needs` : groupes « l'un de ces appareils » (ex. four ou air fryer), `canMake` ; `Recipe.faster` : minutes actives gagnées avec un appareil. Renseignés dans `tools/build_recipes.py` (`NEEDS`, `FASTER`, `BASE_NEEDS`).

@@ -192,6 +192,44 @@ object HouseholdAi {
         append(recipeFormat)
     }
 
+    /** Consigne pour proposer des recettes à partir du stock de la maison et des promotions du drive. */
+    fun pantryPrompt(ctx: PlanContext, stock: String, promos: List<String>, month: Int): String = buildString {
+        appendLine("Propose 3 recettes différentes à ce foyer à partir de ce qu'il a ou peut acheter moins cher.")
+        appendLine()
+        append(householdText(ctx))
+        appendLine(seasonRule(month))
+        if (stock.isNotBlank()) {
+            appendLine()
+            appendLine("Déjà à la maison (à utiliser en priorité, pour ne rien perdre) : ${stock.trim()}")
+        }
+        if (promos.isNotEmpty()) {
+            appendLine()
+            appendLine("En promotion au drive (à privilégier quand c'est pertinent) :")
+            promos.forEach { appendLine("- $it") }
+        }
+        appendLine()
+        appendLine("Complète avec le moins d'achats possible. Chaque recette doit convenir à tous les membres du foyer.")
+        appendLine()
+        appendLine(recipeRules)
+        appendLine()
+        appendLine("Aliments (id : nom) :")
+        appendLine(catalogText())
+        appendLine()
+        appendLine("Réponds uniquement avec ce JSON, sans texte autour :")
+        append("""{"recipes": [$recipeFormat]}""")
+    }
+
+    data class RecipesResult(val recipes: List<Recipe>, val warnings: List<String>)
+
+    fun parseRecipes(reply: String, ctx: PlanContext): RecipesResult {
+        val warnings = mutableListOf<String>()
+        val o = extractObject(reply) ?: return RecipesResult(emptyList(), listOf("Réponse de l'IA illisible"))
+        val taken = ctx.recipesById.keys.toMutableSet()
+        val recipes = (o["recipes"] as? JsonArray).orEmpty()
+            .mapNotNull { e -> (e as? JsonObject)?.let { recipeFrom(it, ctx, taken, warnings) } }
+        return RecipesResult(recipes, warnings)
+    }
+
     // --- Lecture des réponses ---
 
     /** Premier objet JSON de la réponse (texte ou bloc de code autour ignorés), réparé s'il est coupé. */
