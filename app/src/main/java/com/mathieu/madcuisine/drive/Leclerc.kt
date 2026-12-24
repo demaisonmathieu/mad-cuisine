@@ -98,6 +98,8 @@ object Leclerc {
 
     fun searchUrl(base: String, query: String): String = base + "recherche.aspx?TexteRecherche=" + URLEncoder.encode(query.trim(), "UTF-8")
 
+    fun promosUrl(base: String): String = base + "promotions.aspx"
+
     fun cartUrl(base: String): String = base + "panier.aspx?op=1"
 
     /** Page sans résultat : elle ne contient que le panier. */

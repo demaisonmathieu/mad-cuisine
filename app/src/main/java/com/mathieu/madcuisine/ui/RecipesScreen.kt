@@ -56,6 +56,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mathieu.madcuisine.AppViewModel
 import com.mathieu.madcuisine.data.Component
 import com.mathieu.madcuisine.data.Ingredient
+import com.mathieu.madcuisine.data.Promos
 import com.mathieu.madcuisine.data.Recipe
 import com.mathieu.madcuisine.data.RecipeCatalog
 import com.mathieu.madcuisine.planner.Compatibility
@@ -73,9 +74,13 @@ fun RecipesScreen(vm: AppViewModel, onBack: () -> Unit) {
     var aiBase by remember { mutableStateOf<Recipe?>(null) }
     var pantryOpen by remember { mutableStateOf(false) }
     val book = vm.book(s)
+    var promoOnly by remember { mutableStateOf(false) }
+    val promos = remember(s.promos, s.promosDay) { Promos.byFood(Promos.current(s.promos, s.promosDay, LocalDate.now().toEpochDay())) }
+    fun onPromo(r: Recipe) = r.ingredients.map { it.foodId }.filter { it in promos }
     val list = RecipeCatalog.search(book.recipes, query)
         .filter { !quickOnly || it.activeMin <= s.settings.maxMinWeekday }
         .filter { !mineOnly || it.custom }
+        .let { l -> if (promoOnly) l.filter { onPromo(it).isNotEmpty() }.sortedByDescending { onPromo(it).size } else l }
 
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
@@ -100,6 +105,7 @@ fun RecipesScreen(vm: AppViewModel, onBack: () -> Unit) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     FilterChip(selected = quickOnly, onClick = { quickOnly = !quickOnly }, label = { Text("≤ ${s.settings.maxMinWeekday} min") })
                     FilterChip(selected = mineOnly, onClick = { mineOnly = !mineOnly }, label = { Text("Mes recettes") })
+                    if (promos.isNotEmpty()) FilterChip(selected = promoOnly, onClick = { promoOnly = !promoOnly }, label = { Text("En promo") })
                 }
             }
         }
@@ -121,6 +127,14 @@ fun RecipesScreen(vm: AppViewModel, onBack: () -> Unit) {
                             Text("Pas pour : " + blocked.joinToString(", "), style = MaterialTheme.typography.bodySmall, color = Night.Bad)
                         }
                         missing?.let { Text("Il faut : $it", style = MaterialTheme.typography.bodySmall, color = Night.Bad) }
+                        val cheap = onPromo(r)
+                        if (cheap.isNotEmpty()) {
+                            Text(
+                                "En promo : " + cheap.joinToString(", ") { Fmt.foodName(it).substringBefore(" (").lowercase() },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Night.Good,
+                            )
+                        }
                     }
                     Text("${RecipeCatalog.kcal(r)} kcal", style = MaterialTheme.typography.bodySmall, color = Night.Soft)
                 }
@@ -158,6 +172,7 @@ private fun RecipeDetail(vm: AppViewModel, r: Recipe, onEdit: () -> Unit, onAiAd
     val s by vm.state.collectAsStateWithLifecycle()
     var confirmDelete by remember { mutableStateOf(false) }
     val ctx = vm.context(s)
+    val promos = remember(s.promos, s.promosDay) { Promos.byFood(Promos.current(s.promos, s.promosDay, LocalDate.now().toEpochDay())) }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = Night.Bg) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -183,6 +198,13 @@ private fun RecipeDetail(vm: AppViewModel, r: Recipe, onEdit: () -> Unit, onAiAd
                             Column(Modifier.weight(1f)) {
                                 Text(Fmt.foodName(i.foodId) + if (i.optional) " (facultatif)" else "")
                                 i.substitute?.let { Text("ou ${Fmt.foodName(it).lowercase()}", style = MaterialTheme.typography.bodySmall, color = Night.Muted) }
+                                promos[i.foodId]?.let { list ->
+                                    Text(
+                                        "Promo : " + list.first() + if (list.size > 1) " (+${list.size - 1})" else "",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = Night.Good,
+                                    )
+                                }
                             }
                             Text(Fmt.qty(i.foodId, i.grams), fontWeight = FontWeight.Medium)
                         }
@@ -465,7 +487,7 @@ private fun PantryDialog(vm: AppViewModel, onDismiss: () -> Unit) {
                     SwitchRow("Utiliser mon stock", null, useStock) { useStock = it }
                     SwitchRow(
                         "Utiliser les promos",
-                        if (s.promos.isEmpty()) "Aucune relevée : Courses › Leclerc Drive › Site, page des promos"
+                        if (s.promos.isEmpty()) "Aucune relevée : Courses › Promos Leclerc"
                         else "${s.promos.size} produits relevés le ${LocalDate.ofEpochDay(s.promosDay).format(DateTimeFormatter.ofPattern("d MMMM", Locale.FRANCE))}",
                         usePromos,
                     ) { usePromos = it }

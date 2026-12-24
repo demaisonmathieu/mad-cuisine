@@ -43,7 +43,7 @@ import java.time.LocalDate
 
 /** Liste de courses de la semaine, par rayon ; les cases cochées sont partagées avec le foyer. */
 @Composable
-fun ShoppingScreen(vm: AppViewModel, openDrive: () -> Unit) {
+fun ShoppingScreen(vm: AppViewModel, openDrive: () -> Unit, openPromos: () -> Unit) {
     val s by vm.state.collectAsStateWithLifecycle()
     val monday by vm.monday.collectAsStateWithLifecycle()
     val week = vm.week(s, monday)
@@ -85,6 +85,9 @@ fun ShoppingScreen(vm: AppViewModel, openDrive: () -> Unit) {
                     Icon(Icons.Filled.Share, null)
                     Text("  Envoyer la liste (Keep, Bring!, messages…)")
                 }
+            }
+            item {
+                OutlinedButton(onClick = openPromos, modifier = Modifier.fillMaxWidth()) { Text("Promos Leclerc") }
             }
             item {
                 OutlinedButton(onClick = openDrive, modifier = Modifier.fillMaxWidth()) {

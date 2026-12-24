@@ -111,7 +111,7 @@ private fun blockedMessage(r: DriveResponse): String = when (r.status) {
  */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-fun DriveScreen(vm: AppViewModel, onBack: () -> Unit) {
+fun DriveScreen(vm: AppViewModel, onBack: () -> Unit, openPromos: Boolean = false) {
     val s by vm.state.collectAsStateWithLifecycle()
     val monday by vm.monday.collectAsStateWithLifecycle()
     val week = vm.week(s, monday)
@@ -119,6 +119,9 @@ fun DriveScreen(vm: AppViewModel, onBack: () -> Unit) {
     val bridge = remember { DriveBridge() }
     var url by remember { mutableStateOf<String?>(null) }
     var showSite by remember { mutableStateOf(s.driveStore == null) }
+    var promosOpen by remember { mutableStateOf(openPromos) }
+    var promosLoading by remember { mutableStateOf(false) }
+    var promosError by remember { mutableStateOf<String?>(null) }
     val saved = Leclerc.store(s.driveStore)
     val onStorePage = saved != null && url?.startsWith(saved.origin) == true
     val qty = remember { mutableStateMapOf<String, Int>() }
@@ -270,6 +273,34 @@ fun DriveScreen(vm: AppViewModel, onBack: () -> Unit) {
         }
     }
 
+    /** Relevé des promotions sans quitter la liste : la page est demandée depuis le site affiché. */
+    fun refreshPromos() = scope.launch {
+        val store = saved
+        if (store == null || !onStorePage) {
+            promosError = "Affiche d'abord une page de ton magasin (bouton Site)."
+            return@launch
+        }
+        promosLoading = true
+        promosError = null
+        val r = bridge.fetch(Leclerc.promosUrl(store.base), timeoutMs = 90_000)
+        if (!r.ok) {
+            promosError = blockedMessage(r)
+        } else {
+            val found = withContext(Dispatchers.Default) { Leclerc.promoProducts(r.body) }
+            if (found.isEmpty()) {
+                note(Leclerc.describeSearchPage(Leclerc.promosUrl(store.base), r.status, r.body))
+                promosError = "Aucune promo lue : ouvre la page dans « Site », puis copie le Diagnostic."
+            } else {
+                vm.addPromos(found)
+            }
+        }
+        promosLoading = false
+    }
+    // Ouvert pour voir les promos : relevé dès que le magasin est affiché, une fois par jour
+    LaunchedEffect(promosOpen, onStorePage) {
+        if (promosOpen && onStorePage && !promosLoading && s.promosDay != java.time.LocalDate.now().toEpochDay()) refreshPromos()
+    }
+
     BackHandler {
         when {
             showSite && webView.canGoBack() -> webView.goBack()
@@ -360,8 +391,11 @@ fun DriveScreen(vm: AppViewModel, onBack: () -> Unit) {
                 TextButton(onClick = { showLog = !showLog }) { Text(if (showLog) "Masquer" else "Diagnostic") }
             }
             if (loadingPct < 100) LinearProgressIndicator(progress = { loadingPct / 100f }, modifier = Modifier.fillMaxWidth())
-            TextButton(enabled = loadingPct >= 100, onClick = { readPromos() }, modifier = Modifier.padding(horizontal = 8.dp)) {
-                Text("Relever les promos de cette page")
+            Row(Modifier.padding(horizontal = 8.dp)) {
+                TextButton(enabled = saved != null, onClick = { saved?.let { webView.loadUrl(Leclerc.promosUrl(it.base)) } }) {
+                    Text("Ouvrir les promos")
+                }
+                TextButton(enabled = loadingPct >= 100, onClick = { readPromos() }) { Text("Relever cette page") }
             }
             pageInfo?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = Night.AccentText, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
@@ -399,6 +433,9 @@ fun DriveScreen(vm: AppViewModel, onBack: () -> Unit) {
                                     OutlinedButton(onClick = { showSite = true }) {
                                         Text(if (saved == null) "Ouvrir le site et choisir mon magasin" else "Afficher le site (connexion)")
                                     }
+                                }
+                                OutlinedButton(onClick = { promosOpen = true }) {
+                                    Text("Voir les promos" + if (s.promos.isNotEmpty()) " (${s.promos.size})" else "")
                                 }
                                 TextButton(onClick = { askAddress = true }) {
                                     Text(if (saved == null) "Coller l'adresse de mon magasin" else "Changer de magasin (adresse)")
@@ -458,6 +495,18 @@ fun DriveScreen(vm: AppViewModel, onBack: () -> Unit) {
         }
     }
 
+    if (promosOpen) {
+        PromosDialog(
+            promos = s.promos,
+            day = s.promosDay,
+            loading = promosLoading,
+            error = promosError,
+            onRefresh = { refreshPromos() },
+            onSite = { promosOpen = false; showSite = true },
+            onDismiss = { promosOpen = false },
+        )
+    }
+
     if (askAddress) {
         StoreAddressDialog(
             onOpen = { store ->
@@ -490,6 +539,49 @@ fun DriveScreen(vm: AppViewModel, onBack: () -> Unit) {
             onDismiss = { choosing = null },
         )
     }
+}
+
+/** Promotions alimentaires relevées sur le drive, avec recherche. */
+@Composable
+private fun PromosDialog(
+    promos: List<String>,
+    day: Long,
+    loading: Boolean,
+    error: String?,
+    onRefresh: () -> Unit,
+    onSite: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    val shown = promos.filter { it.contains(query.trim(), ignoreCase = true) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Promos du drive") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (promos.isNotEmpty()) {
+                    Text(
+                        "${promos.size} produits, relevés le ${java.time.LocalDate.ofEpochDay(day).format(java.time.format.DateTimeFormatter.ofPattern("d MMMM", Locale.FRANCE))}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Night.Muted,
+                    )
+                    OutlinedTextField(query, { query = it }, singleLine = true, label = { Text("Chercher") }, modifier = Modifier.fillMaxWidth())
+                }
+                if (loading) CircularProgressIndicator(Modifier.size(24.dp))
+                error?.let { Text(it, color = Night.AccentText, style = MaterialTheme.typography.bodySmall) }
+                LazyColumn(Modifier.heightIn(max = 380.dp)) {
+                    items(shown) { Text(it, Modifier.padding(vertical = 6.dp), style = MaterialTheme.typography.bodySmall) }
+                }
+            }
+        },
+        confirmButton = { TextButton(enabled = !loading, onClick = onRefresh) { Text("Actualiser") } },
+        dismissButton = {
+            Row {
+                TextButton(onClick = onSite) { Text("Site") }
+                TextButton(onClick = onDismiss) { Text("Fermer") }
+            }
+        },
+    )
 }
 
 @Composable

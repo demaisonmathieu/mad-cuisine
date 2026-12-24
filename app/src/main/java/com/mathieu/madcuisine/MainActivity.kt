@@ -69,13 +69,14 @@ private fun AppRoot(vm: AppViewModel) {
     var tab by rememberSaveable { mutableStateOf(Tab.WEEK) }
     var recipes by rememberSaveable { mutableStateOf(false) }
     var drive by rememberSaveable { mutableStateOf(false) }
+    var drivePromos by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = recipes || tab != Tab.WEEK) {
         if (recipes) recipes = false else tab = Tab.WEEK
     }
     if (drive) {
         // Plein écran : le site du drive a besoin de toute la place
         Box(Modifier.fillMaxSize().background(Night.Bg).systemBarsPadding().imePadding()) {
-            DriveScreen(vm, onBack = { drive = false })
+            DriveScreen(vm, onBack = { drive = false; drivePromos = false }, openPromos = drivePromos)
         }
     } else Scaffold(
         containerColor = Night.Bg,
@@ -105,7 +106,7 @@ private fun AppRoot(vm: AppViewModel) {
             } else when (tab) {
                 Tab.WEEK -> WeekScreen(vm, openRecipes = { recipes = true }, openCook = { tab = Tab.COOK }, openHousehold = { tab = Tab.HOME })
                 Tab.COOK -> CookScreen(vm)
-                Tab.SHOP -> ShoppingScreen(vm, openDrive = { drive = true })
+                Tab.SHOP -> ShoppingScreen(vm, openDrive = { drive = true }, openPromos = { drivePromos = true; drive = true })
                 Tab.JOURNAL -> MealsScreen(vm)
                 Tab.HOME -> HouseholdScreen(vm, openRecipes = { recipes = true })
             }

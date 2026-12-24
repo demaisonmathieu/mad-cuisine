@@ -44,6 +44,9 @@ SeasonTest, PlannerTest (catalogue, compatibilité, assiettes, besoins enfants, 
 - Recettes › « Stock et promos » : texte libre du stock (`HouseholdState.stock`) et produits relevés sur le drive (`promos`, `promosDay`, effacés au relevé suivant après 6 jours) → `HouseholdAi.pantryPrompt` / `parseRecipes`, 3 recettes à enregistrer une à une.
 - Relevé : bouton « Relever les promos de cette page » dans l'onglet Site du Drive ; l'utilisateur affiche lui-même la page des promos (l'adresse de cette page n'est pas connue de l'appli).
 
+- Courses › « Promos Leclerc » (ou Drive › « Voir les promos ») : liste avec recherche, relevé automatique une fois par jour depuis `promotions.aspx` (`Leclerc.promosUrl`, `promoProducts`).
+- `data/Promos` rapproche les noms de produits des aliments (le nom doit commencer par l'aliment) : « En promo » dans la liste des recettes (et filtre) et sous chaque ingrédient ; relevé valable 7 jours.
+
 ## Équipement du foyer
 - `Appliance` (four, micro-ondes, air fryer, mixeur, autocuiseur, robot cuiseur, vapeur, cuiseur à riz, mijoteuse) dans `HouseholdSettings.appliances`, plus `burners` (feux) et `ovenDishes` (plats ensemble au four).
 - `Recipe.needs` / `BatchBase.needs` : groupes « l'un de ces appareils » (ex. four ou air fryer), `canMake` ; `Recipe.faster` : minutes actives gagnées avec un appareil. Renseignés dans `tools/build_recipes.py` (`NEEDS`, `FASTER`, `BASE_NEEDS`).
