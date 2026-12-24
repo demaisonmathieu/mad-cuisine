@@ -209,6 +209,27 @@ object Leclerc {
         return out.values.toList()
     }
 
+    /**
+     * Résumé d'une page de recherche dont aucun produit n'a été lu, à copier pour corriger la lecture. Seuls le
+     * titre, les repères de la page et un extrait autour du premier produit sont gardés (ni compte, ni panier).
+     */
+    fun describeSearchPage(url: String, status: Int, html: String): String {
+        fun count(key: String) = html.split(key).size - 1
+        val title = html.substringAfter("<title>", "").substringBefore("</title>").trim().take(120)
+        val widgets = html.split("initOptions('").drop(1)
+            .map { it.substringBefore('\'').substringAfterLast("_pnl") }
+            .distinct().take(30)
+        val at = html.indexOf("sLibelleLigne1")
+        return buildString {
+            appendLine("Adresse : $url")
+            appendLine("Code $status, ${html.length} caractères, titre « ${decodeHtml(title)} »")
+            listOf("_pnlElementProduit", "iIdProduit", "sLibelleLigne1", "lstElements", "initOptions(", "captcha-delivery")
+                .forEach { appendLine("$it : ${count(it)}") }
+            appendLine("Widgets : ${widgets.joinToString()}")
+            if (at >= 0) appendLine("Extrait : " + html.substring(maxOf(0, at - 600), minOf(html.length, at + 900)))
+        }
+    }
+
     /** Panier présent dans chaque page du magasin : id produit → quantité. */
     fun cart(html: String): Map<String, Int> {
         val key = "\"lstProduitsLight\":"

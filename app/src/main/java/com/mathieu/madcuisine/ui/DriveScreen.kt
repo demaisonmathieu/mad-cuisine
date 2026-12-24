@@ -465,6 +465,8 @@ private fun ProductPicker(
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+    val clipboard = LocalClipboardManager.current
+    var diagnostic by remember { mutableStateOf<String?>(null) }
 
     fun search() {
         if (!ready || base == null) {
@@ -474,11 +476,16 @@ private fun ProductPicker(
         scope.launch {
             loading = true
             error = null
-            val r = bridge.fetch(Leclerc.searchUrl(base, query))
+            diagnostic = null
+            val address = Leclerc.searchUrl(base, query)
+            val r = bridge.fetch(address)
             results.clear()
             if (r.ok) {
                 results.addAll(Leclerc.searchResults(r.body))
-                if (results.isEmpty()) error = "Aucun produit trouvé : essaie un autre mot."
+                if (results.isEmpty()) {
+                    error = "Aucun produit trouvé : essaie un autre mot."
+                    diagnostic = Leclerc.describeSearchPage(address, r.status, r.body)
+                }
             } else {
                 error = blockedMessage(r)
             }
@@ -499,6 +506,9 @@ private fun ProductPicker(
                 }
                 if (loading) CircularProgressIndicator(Modifier.size(24.dp))
                 error?.let { Text(it, color = Night.AccentText, style = MaterialTheme.typography.bodySmall) }
+                diagnostic?.let { d ->
+                    TextButton(onClick = { clipboard.setText(AnnotatedString(d)) }) { Text("Copier le diagnostic") }
+                }
                 LazyColumn(Modifier.heightIn(max = 380.dp)) {
                     items(results, key = { it.product.id }) { hit ->
                         val p = hit.product
