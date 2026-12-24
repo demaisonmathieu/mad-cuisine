@@ -313,7 +313,9 @@ class HouseholdAiTest {
 
     @Test
     fun weekPromptContainsMembersCatalogAndWish() {
-        val prompt = HouseholdAi.weekPrompt(ctx(), WeekPlan(0), "plus de poisson cette semaine")
+        // Semaine de juillet : aucune recette écartée par la saison
+        val summer = java.time.LocalDate.of(2026, 7, 6).toEpochDay()
+        val prompt = HouseholdAi.weekPrompt(ctx(), WeekPlan(summer), "plus de poisson cette semaine")
         listOf("Mathieu", "Julie", "Léo").forEach { assertTrue(it, prompt.contains(it)) }
         book.recipes.filter { HouseholdSettings().canMake(it.needs) }.forEach { assertTrue(it.id, prompt.contains(it.id)) }
         assertTrue(prompt.contains("zucchini : Courgettes (cuites)"))
@@ -323,6 +325,9 @@ class HouseholdAiTest {
         // Les recettes impossibles pour un convive sont signalées
         val line = prompt.lines().first { it.startsWith("gnocchis_pesto |") }
         assertTrue(line, line.contains("pas pour Léo"))
+        // En janvier, les recettes à la tomate fraîche ne sont pas proposées à l'IA
+        val winter = HouseholdAi.weekPrompt(ctx(), WeekPlan(0), "")
+        assertTrue(winter.lines().none { it.startsWith("gnocchis_pesto |") })
     }
 
     @Test
