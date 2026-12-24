@@ -24,7 +24,7 @@ App Android perso (Kotlin + Jetpack Compose) de Mathieu : planification des repa
 - kotlinx : `String.serializer()`, pas d'API expérimentales.
 
 ## Tests unitaires (app/src/test)
-PlannerTest (catalogue, compatibilité, assiettes, besoins enfants, semaine, absences, batch, ordonnancement, remplacement, courses, recettes perso), MealPlanTest (calculateur, écarts), FoodEstimatorTest, FoodPhotoTest, OpenFoodFactsTest, JsonRepairTest, AnthropicClientTest. Les tests lisent `src/main/assets/recipes.json`.
+SeasonTest, PlannerTest (catalogue, compatibilité, assiettes, besoins enfants, semaine, absences, batch, ordonnancement, remplacement, courses, recettes perso), MealPlanTest (calculateur, écarts), FoodEstimatorTest, FoodPhotoTest, OpenFoodFactsTest, JsonRepairTest, AnthropicClientTest. Les tests lisent `src/main/assets/recipes.json`.
 
 ## À venir
 - Étape 3 : synchro du foyer avec Firebase Firestore (connexion anonyme, code d'invitation, règles `firestore.rules`) — nécessite `app/google-services.json`.
@@ -36,6 +36,9 @@ PlannerTest (catalogue, compatibilité, assiettes, besoins enfants, semaine, abs
 - Saisie : choix dans le catalogue (`MealPlan`), saisie rapide (`FoodEstimator`, IA facultative), repas en photo (`FoodPhoto`, `AnthropicClient.completeWithImage`), repas dicté (`rememberDictation`, repli hors ligne `FoodPhoto.parseDictation`), code-barres (`play-services-code-scanner`, `OpenFoodFacts`, produit gardé sous `off_<code>`).
 - Écarts (`data/MealBalance`) : sans plan d'entraînement, tous les jours comptent comme « faciles » (`DayLoad.EASY`). L'hydratation de MAD Trainer n'a pas été reprise.
 - Clé d'API partagée avec le reste de l'appli (`AppViewModel.aiKey`, Foyer › IA).
+
+## Saisons (`data/Season`)
+- Mois de la semaine = celui de son jeudi. Tomate et concombre frais hors saison : recette écartée du planning (gardée en dernier recours si rien d'autre ne convient). Les autres légumes restent permis toute l'année et deviennent « surgelés » ou « en conserve » dans les courses hors saison (id `<aliment>@conserve`, produit drive à part). Bonus de score pour les produits de saison ; mois indiqué à l'IA.
 
 ## Équipement du foyer
 - `Appliance` (four, micro-ondes, air fryer, mixeur, autocuiseur, robot cuiseur, vapeur, cuiseur à riz, mijoteuse) dans `HouseholdSettings.appliances`, plus `burners` (feux) et `ovenDishes` (plats ensemble au four).

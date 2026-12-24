@@ -5,6 +5,7 @@ import com.mathieu.madcuisine.data.FoodEntry
 import com.mathieu.madcuisine.data.Ingredients
 import com.mathieu.madcuisine.data.MealPlan
 import com.mathieu.madcuisine.data.MealSlot
+import com.mathieu.madcuisine.data.Season
 import com.mathieu.madcuisine.data.WeekPlan
 
 /** Courses de la semaine : somme des quantités à cuisiner (restes compris), produits de placard à part. */
@@ -21,6 +22,7 @@ object Shopping {
 
     fun list(ctx: PlanContext, week: WeekPlan, fromDay: Int = 0): List<MealPlan.ShoppingItem> =
         MealPlan.shoppingList(cookedEntries(ctx, week, fromDay).filter { it.foodId !in Ingredients.staples }, Ingredients.foods)
+            .map { Season.forMonth(it, Season.monthOf(week.monday)) }
 
     /** Produits de placard utilisés dans la semaine (à vérifier, pas dans la liste). */
     fun staples(ctx: PlanContext, week: WeekPlan): List<Food> =

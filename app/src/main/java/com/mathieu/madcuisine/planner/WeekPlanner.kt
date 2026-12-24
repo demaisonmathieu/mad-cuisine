@@ -11,6 +11,7 @@ import com.mathieu.madcuisine.data.Member
 import com.mathieu.madcuisine.data.PlannedMeal
 import com.mathieu.madcuisine.data.Recipe
 import com.mathieu.madcuisine.data.RecipeBook
+import com.mathieu.madcuisine.data.Season
 import com.mathieu.madcuisine.data.WeekPlan
 import kotlin.random.Random
 
@@ -91,6 +92,7 @@ object WeekPlanner {
         others: List<PlannedMeal>,
         relax: Int,
         rnd: Random?,
+        month: Int? = null,
     ): List<Candidate> {
         val cooked = others.filter { !it.isLeftover && it.recipeId != null }
         val usedRecipes = cooked.mapNotNull { it.recipeId }.toSet()
@@ -104,6 +106,8 @@ object WeekPlanner {
         val out = mutableListOf<Candidate>()
         for (r in ctx.book.recipes) {
             if (!ctx.settings.canMake(r.needs)) continue
+            val offSeason = month != null && !Season.suits(r, month)
+            if (relax < 2 && offSeason) continue
             val (ok, fit) = Compatibility.fitAll(r, att)
             if (!ok) continue
             if (relax < 1 && r.id in usedRecipes) continue
@@ -119,6 +123,8 @@ object WeekPlanner {
             if (r.id in usedRecipes) s -= 4.0
             if (r.id in ctx.recent) s -= 1.5
             s -= time / 15.0
+            if (month != null) s += Season.score(r, month)
+            if (offSeason) s -= 8.0
             if (time > limit) s -= (time - limit) / 5.0
             if (leftoverFor.isNotEmpty()) {
                 s += if (r.keepsDays >= 1 && Compatibility.fitAll(r, leftoverFor).first) 2.5 else -1.0
@@ -131,10 +137,10 @@ object WeekPlanner {
 
     private fun best(
         ctx: PlanContext, day: Int, att: List<Member>, leftoverFor: List<Member>, chosen: Set<String>,
-        others: List<PlannedMeal>, rnd: Random,
+        others: List<PlannedMeal>, rnd: Random, month: Int,
     ): Candidate? {
         for (relax in 0..2) {
-            candidates(ctx, day, att, leftoverFor, chosen, others, relax, rnd).firstOrNull()?.let { return it }
+            candidates(ctx, day, att, leftoverFor, chosen, others, relax, rnd, month).firstOrNull()?.let { return it }
         }
         return null
     }
@@ -148,6 +154,7 @@ object WeekPlanner {
      */
     fun plan(ctx: PlanContext, week: WeekPlan, picks: Map<Int, String> = emptyMap()): WeekPlan {
         val rnd = Random(ctx.seed)
+        val month = Season.monthOf(week.monday)
         val chosen = chooseBases(ctx, rnd)
         val meals = mutableListOf<PlannedMeal>()
         val locked = week.meals.filter { it.locked && !it.isLeftover }
@@ -165,7 +172,8 @@ object WeekPlanner {
             val next = slot + 1
             val wantLeftover = meal == Meal.DINNER && day < 6 && ctx.settings.cookDouble && meals.none { it.slot == next }
             val leftoverM = if (wantLeftover) attendees(ctx.members, week, next).mapNotNull { ctx.membersById[it] } else emptyList()
-            val c = picked(ctx, picks[slot], day, attM, chosen) ?: best(ctx, day, attM, leftoverM, chosen, meals, rnd)
+            val c = picked(ctx, picks[slot], day, attM, chosen, month)
+                ?: best(ctx, day, attM, leftoverM, chosen, meals, rnd, month)
             if (c == null) {
                 meals += PlannedMeal(day, meal, null, att)
                 continue
@@ -181,8 +189,9 @@ object WeekPlanner {
     }
 
     /** Recette imposée pour une case, si elle convient à tous les convives et que le foyer a l'équipement. */
-    private fun picked(ctx: PlanContext, recipeId: String?, day: Int, att: List<Member>, chosen: Set<String>): Candidate? {
+    private fun picked(ctx: PlanContext, recipeId: String?, day: Int, att: List<Member>, chosen: Set<String>, month: Int): Candidate? {
         val r = recipeId?.let { ctx.recipesById[it] } ?: return null
+        if (!Season.suits(r, month)) return null
         if (!ctx.settings.canMake(r.needs) || !Compatibility.fitAll(r, att).first) return null
         val (time, used) = cookTime(r, day, ctx, chosen)
         return Candidate(r, 0.0, time, used, time > maxMin(ctx.settings, day))
@@ -195,7 +204,7 @@ object WeekPlanner {
         val att = (current?.attendees ?: attendees(ctx.members, week, slot)).mapNotNull { ctx.membersById[it] }
         val leftoverM = current?.leftoverFor?.mapNotNull { ctx.membersById[it] } ?: emptyList()
         val others = week.meals.filter { it.slot != slot }
-        return candidates(ctx, day, att, leftoverM, chosenBases(week), others, 2, null)
+        return candidates(ctx, day, att, leftoverM, chosenBases(week), others, 2, null, Season.monthOf(week.monday))
             .filter { it.recipe.id != current?.recipeId }.take(n)
     }
 

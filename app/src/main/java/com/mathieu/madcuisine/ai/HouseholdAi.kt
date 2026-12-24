@@ -7,6 +7,7 @@ import com.mathieu.madcuisine.data.FoodEstimator
 import com.mathieu.madcuisine.data.Ingredient
 import com.mathieu.madcuisine.data.Ingredients
 import com.mathieu.madcuisine.data.Recipe
+import com.mathieu.madcuisine.data.Season
 import com.mathieu.madcuisine.data.WeekPlan
 import com.mathieu.madcuisine.planner.Compatibility
 import com.mathieu.madcuisine.planner.PlanContext
@@ -71,6 +72,12 @@ object HouseholdAi {
         )
     }
 
+    private fun seasonRule(month: Int): String {
+        val names = listOf("", "janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre")
+        return "Mois : ${names[month]}. Privilégie les fruits et légumes de saison en France. Hors saison, pas de légume qui ne se mange " +
+            "que frais (tomate, concombre) ; les surgelés et les conserves sont permis toute l'année."
+    }
+
     private fun foodLabel(id: String): String = Ingredients.foods[id]?.name ?: id
 
     /** Aliments utilisables dans une recette (id : nom), par rayon. */
@@ -113,6 +120,8 @@ object HouseholdAi {
         appendLine("Tu planifies les repas d'une semaine pour un foyer, en limitant le temps passé en cuisine.")
         appendLine()
         append(householdText(ctx))
+        val month = Season.monthOf(week.monday)
+        appendLine(seasonRule(month))
         val s = ctx.settings
         if (s.batchEnabled) appendLine("Une séance de batch cooking prépare des bases (riz, légumes rôtis, sauce…) le ${if (s.batchDay in 0..6) dayNames[s.batchDay] else "dimanche"} : l'appli la calcule elle-même.")
         if (s.cookDouble) appendLine("Un dîner qui se garde est cuisiné en double et sert au déjeuner du lendemain : l'appli le fait elle-même, choisis quand même une recette pour chaque case.")
@@ -134,7 +143,7 @@ object HouseholdAi {
         }
         appendLine()
         appendLine("Recettes disponibles (id | nom | temps | conservation | tags | exclusions) :")
-        ctx.book.recipes.filter { s.canMake(it.needs) }.forEach { appendLine(recipeLine(it, ctx)) }
+        ctx.book.recipes.filter { s.canMake(it.needs) && Season.suits(it, month) }.forEach { appendLine(recipeLine(it, ctx)) }
         if (wish.isNotBlank()) {
             appendLine()
             appendLine("Demande du foyer pour cette semaine : ${wish.trim()}")
@@ -170,6 +179,7 @@ object HouseholdAi {
         appendLine()
         append(householdText(ctx))
         appendLine()
+        appendLine(seasonRule(java.time.LocalDate.now().monthValue))
         appendLine("Demande : ${request.trim().ifEmpty { "une recette rapide qui plaît à tout le monde" }}")
         appendLine()
         appendLine(recipeRules)
